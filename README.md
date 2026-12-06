@@ -1,5 +1,7 @@
 # tv-media-ui
 
+![The song panel on the TV: up next, lyrics, cover, levels, frequency, spectrogram and facts](screenshots/song-panel-wide.png)
+
 A TV media interface: the UI philosophy, rules and looks, as a template for another project.
 
 ## For
