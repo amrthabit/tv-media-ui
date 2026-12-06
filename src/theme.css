@@ -1,0 +1,1833 @@
+/* Tokens mirror ios-teca TecaKit/Theme.swift, same names, so browser teca can
+   share this file later. Swift Color(r, g, b) -> hex, 0..1 x 255. */
+:root {
+  --card-ease: cubic-bezier(.22, 1.04, .36, 1);
+  --accent: #29b8a8; /* Theme.accent (0.16, 0.72, 0.66): the only "you can press this" colour */
+  --ground: #030505; /* Theme.ground (0.012, 0.018, 0.018) */
+  --saw: #040d0c;    /* Theme.saw */
+  --sheen: #061311;  /* Theme.sheen */
+  --band: #0b1a18;   /* Theme.bandEven (0.045, 0.10, 0.095) */
+  --faint: rgb(255 255 255 / 0.3);  /* Theme.faint is 0.06; a TV card needs to read as a card */
+  --band-opacity: 0.95;             /* Theme.bandOpacity is 0.6; raised for the TV */
+  --secondary: rgb(235 235 245 / 0.6); /* iOS .secondary on dark */
+
+  /* ONE teca point on the TV. */
+  --pt: 0.17vh;
+  --tight: calc(4 * var(--pt));     /* Space.tight */
+  --item: calc(8 * var(--pt));      /* Space.item */
+  --row: calc(12 * var(--pt));      /* Space.row */
+  --group: calc(20 * var(--pt));    /* Space.group */
+  --edge: 4vw;                      /* Space.edge, widened: a TV has overscan */
+  --corner: calc(9 * var(--pt));    /* Size.corner */
+  /* ios-tally: CORNERS IN PROPORTION TO WHAT THEY ROUND, about a quarter of
+     the height for small things and less as they grow (pill 7/30, cell 9/44,
+     button 16/100). A row is button-sized: 16%. A Continue tile is a card. */
+  --r-row: calc(var(--row-h) * 0.16);
+  --r-card: 2.6vh;
+  --mark-w: 0.36vh;                 /* tally's 2pt strokeBorder at TV scale */
+  /* ONE ROW HEIGHT, EVERYWHERE (owner, 2026-10-17: Consistent row height on big screens). The phone sizes a row by
+     its picture; the TV shows three columns side by side, so any difference
+     reads as broken rows. A section at the top of the screen holds its head,
+     a rail head and five rows, with the next section's head just peeking and
+     the last row clear of the mini bar:
+       5 x row = 100vh - mini bar zone - peek - 2 x section pad
+                 - section head - rail head - 5 gaps */
+  --sec-pad: 3.5vh;
+  --sh: 6vh;                        /* section head line */
+  --rh: 4vh;                        /* rail head line */
+  --mz: calc(9vh + 3.4vh);          /* mini bar zone: --bar + --group */
+  /* Where the next section's head sits: CENTRED on the mini bar (owner,
+     2026-10-17), i.e. its top 1.5vh below the bar's top edge
+     (bar centre 7.9vh from the bottom, minus half the 6vh head line). */
+  --peek-y: -1.5vh;
+  --row-h: calc((100vh - var(--mz) - var(--peek-y) - 2 * var(--sec-pad) - var(--sh) - var(--rh) - 5 * var(--item) - 2 * 2.6vh) / 5);   /* 2.6vh: the column card's padding, top and bottom */
+  --bar: 9vh;
+  --hh: 7vh;                        /* the app header (teca mark, places) */
+  --fade: 250ms;                    /* section contents out / in; FADE_MS in main.jsx */
+  --peek: 8vw;                      /* RowRail.peek, widened for a TV */
+
+  /* iOS text styles at TV size. */
+  --title2: 4.4vh;    /* SectionHead .title2 bold */
+  --subhead: 2.4vh;   /* RailHead .subheadline semibold */
+  --callout: 2.4vh;   /* row title .callout medium */
+  --caption: 2.4vh;   /* row caption */
+  /* Row titles take the row's height: two lines plus a caption fill it. */
+  --rtitle: 3.8vh;
+  --title: 7vh;
+}
+
+/* ios-tally's font: Archivo SemiCondensed (Tokens.swift default).
+   LABEL: arabic-font: Archivo has no Arabic, so Arabic letters come from IBM
+   Plex Sans Arabic under the same family name (unicode-range), a plain
+   grotesque that sits with Archivo (owner, 2026-11-07: Change the Arabic font to one that matches Archivo's look.; it fell back to DejaVu). */
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/IBMPlexSansArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/IBMPlexSansArabic-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/IBMPlexSansArabic-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/IBMPlexSansArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/ArchivoSemiCondensed-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/ArchivoSemiCondensed-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/ArchivoSemiCondensed-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Archivo SemiCondensed"; src: url("/fonts/ArchivoSemiCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+/* The app screens' monospace (owner, 2026-10-23: Monospace font: the closest match.,
+   bold for the couch; "use jetbrains icons too"): JetBrains Mono in its Nerd
+   Font "Mono" build, which carries icons as one-cell characters, so an icon
+   in a line of text has the text's size, weight and spacing. OFL / MIT. */
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMonoNerdFontMono-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMonoNerdFontMono-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  /* On html ONLY: a body background paints over the z-index -1 ground. */
+  background: transparent;
+  color: #fff;
+  font-family: "Archivo SemiCondensed", "DejaVu Sans", sans-serif;
+  font-size: var(--callout);
+}
+
+/* The looks menu's ground is the whole TV's ground, home included (owner,
+   2026-10-26: the background change on music should carry over to the main menu). */
+/* LABEL: card-iris-model: the screen is black; teca is a card on it (its
+   ground and weave, 48 px corners), and so is the song panel. An iris changes
+   a card's own clip; the black around it is just the screen. */
+html { background: #000; }
+.shell { background-color: var(--ground); background-image: var(--weave, url("img/weave.png")); background-position: center; background-size: cover; background-repeat: no-repeat;
+         clip-path: inset(0 round 48px); }
+.ground:not(.linkedground) { display: none; }
+#root, .shell { height: 100%; }
+.shell { position: relative; }
+.spacer { flex: 1; }
+
+.icon { display: inline-flex; flex: none; width: 1.2em; height: 1.2em; }
+.icon svg { width: 100%; height: 100%; }
+
+/* Backdrop: houndstooth in a very dark warm teal on black, with two teal
+   pools of light at the sides, halfway down. The tooth is an SVG tile, sized
+   so it reads as texture from a sofa, not as pattern. */
+.ground {
+  /* teca's woven ground, drawn once by backdrop.js (a port of Backdrop.swift). */
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+}
+
+/* The page moves by transform (the tour), never by a scrollbar. */
+.viewport { height: 100%; overflow: hidden; }
+.page {
+  padding: var(--group) 0 calc(var(--bar) + var(--group) * 4);
+  transition: transform 1200ms var(--card-ease);
+  will-change: transform; /* the other moving layer */
+}
+
+.mark {
+  /* AppMark, drawn by backdrop.js: teal to violet on a coarse weave. */
+  width: 1.6em; height: 1.6em;
+}
+
+.place { color: var(--accent); width: 1.4em; height: 1.4em; margin-left: var(--group); }
+
+.section { padding-top: var(--sec-pad); }
+/* Contents of every section but the current one are hidden; they fade in
+   as the tour arrives. The heads stay, so the next one says "more below". */
+.section .railview {
+  opacity: 0;
+  /* visibility goes hidden AFTER the fade, which takes the hidden sections
+     out of rendering entirely: ~80% of the page is never drawn. */
+  visibility: hidden;
+  transition: opacity var(--fade) ease, visibility 0s linear var(--fade);
+}
+.section.current .railview {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fade) ease, visibility 0s;
+}
+.sectionhead {
+  font-size: var(--title2);
+  font-weight: bold;
+  height: var(--sh);
+  line-height: var(--sh);
+  margin: 0 var(--edge);
+}
+/* THE MARK (ios-tally): cards carry no border; an outline is put ON the one
+   thing singled out - here, what is playing. Inside the edge (strokeBorder,
+   never a centred stroke the card's clip would halve), white, fading in. */
+.row::after, .rail .column::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* teal by default, so a highlight that leaves fades out teal; only a
+     playing item's mark is white (owner, 2026-10-26: Remove the white highlight that fades after the teal) */
+  box-shadow: inset 0 0 0 var(--mark-w) var(--mark, var(--accent));
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+.row.playing::after { opacity: 1; --mark: #fff; }
+/* The remote's highlight (teca's TV controls) IS THE MARK, in teal (owner,
+   2026-10-17: same shape; make it just a border-colour difference): the same
+   inset border as playing, teal because teal means "you can act on this".
+   On the playing item the highlight wins while it is there. */
+.row.focus::after, .rail .column.focus::after, .minibar.focus::after { --mark: var(--accent); opacity: 1; }
+.minibar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--mark-w) var(--mark, var(--accent));
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+.linkedground { opacity: 0; transition: opacity 800ms ease; }
+html.linked .linkedground { opacity: 1; }
+
+/* RowRail: columns side by side, the next one peeking (RowRail.peek). */
+.railview { overflow: hidden; padding: 0 var(--edge); }
+.rail {
+  display: flex;
+  gap: var(--row);
+  transition: transform 900ms var(--card-ease);
+  will-change: transform; /* one of the only two layers that move */
+}
+.column {
+  flex: none;
+  /* EXACTLY VISIBLE (2) columns and their gaps fill the view, leaving the
+     peek: so every pan lands flush on a column edge. */
+  width: calc((100vw - 2 * var(--edge) - var(--peek) - 2 * var(--row)) / 2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--item);
+}
+.railhead {
+  height: var(--rh);
+  display: flex;
+  align-items: center;
+  gap: var(--item);
+  font-size: var(--subhead);
+  font-weight: 700; /* everything outside the rows is bold (owner) */
+}
+.showall { color: var(--accent); font-size: var(--caption); font-weight: 700; display: inline-flex; align-items: center; gap: var(--tight); }
+.showall .icon { width: 0.9em; height: 0.9em; }
+/* Highlighted (arrows or the cursor): a filled pill, like a search row's buttons.
+   The padding is always there (negative margin), so the highlight never shifts the head. */
+.showall { padding: 0.25em 0.7em; margin: -0.25em -0.7em; border-radius: 999px; }
+.showall.focus { background: var(--accent); color: var(--ground); }
+/* LABEL: home-card-first: a Home card is its rows' frame; five show, the rest wait under the fade (fade-list) */
+.rail .column { position: relative; }
+.rail .column > .rows.fadelist { max-height: calc(5 * var(--row-h) + 4 * var(--item)); flex: none; }
+/* The column's glyph behind its rows (RowRail.glyph), at teca's tint: one
+   cached image placed by --gx/--gy/--gs (Column.place). No blur. */
+.glyph {
+  position: absolute;
+  inset: 0;
+  background-image: var(--glyph);
+  background-repeat: no-repeat;
+  background-size: var(--gs) var(--gs);
+  background-position: var(--gx) var(--gy);
+  opacity: 0.22; /* RowRail.glyphTint */
+  pointer-events: none;
+}
+
+/* teca's mini player: one capsule floating above the bottom edge. */
+.minibar {
+  position: fixed;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--group);
+  height: var(--bar);
+  border-radius: calc(var(--bar) / 2);
+  background: rgb(11 26 24 / 0.94);
+  display: flex;
+  align-items: center;
+  gap: var(--row);
+  padding: 0 calc(var(--group) * 2) 0 calc(var(--bar) * 0.18);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.miniart { width: calc(var(--bar) * 0.64); height: calc(var(--bar) * 0.64); border-radius: var(--corner); object-fit: cover; }
+.mini-text { flex: 1; min-width: 0; }
+.mini-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-caption { font-size: var(--caption); font-weight: 700; color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* full-screen message from POST /show */
+.screen { height: 100%; display: grid; place-items: center; text-align: center; }
+.title { font-size: var(--title); font-weight: bold; margin: 0; }
+
+.link { position: fixed; bottom: 1vh; right: 1vw; font-size: var(--caption); color: var(--secondary); }
+.statusline, .whereline {
+  /* The debug corners dress like the rest of teca (owner, 2026-10-25: Debug corners follow the same UI patterns): a solid pill in the card colour,
+     the UI font, no see-through, no text shadow. */
+  /* Small enough to sit in the 64 px between the cards and the screen edge
+     (owner, 2026-10-25: Fit in the corner, in the padding between cards and corner): 30 px tall, centred in that gap. */
+  position: fixed; z-index: 90; right: var(--edge); bottom: 17px;
+  display: flex; align-items: center; gap: 4px; padding: 3px;
+  border-radius: 99vh; background: var(--band); box-shadow: 0 0 10px rgb(0 0 0 / 0.6);
+  color: #fff; font-size: 15px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.statusline > span { min-width: 5.6em; padding: 3px 8px; border-radius: 99vh; text-align: center; white-space: nowrap; }  /* fixed widths: numbers change, the row does not shift */
+.statusline .warn { color: #ffc95a; }
+.statusline .bad { color: #fff; background: #c0392b; }
+.statusline.framecorner { top: 17px; bottom: auto; }
+.statusline.peerline { left: var(--edge); right: auto; }
+/* NerdStats: solid, never see-through (ui.md), above everything. */
+.nerds { position: fixed; left: 64px; top: 120px; z-index: 200; max-width: 46vw; padding: 16px 22px; border-radius: 16px;
+  background: #0b1a18; border: 2px solid #c0392b; color: #fff; font-size: 17px; line-height: 25px;
+  font-variant-numeric: tabular-nums; pointer-events: none; }
+.nerds > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nerds .nerdhead { color: #ff6b5a; font-weight: 700; }
+.peerline .peername { min-width: 0; color: var(--accent); }
+
+/* A video is about to take the screen (nas-tv `starting`): one card, centred,
+   over a dimmed home - the page is gone a moment later. */
+.starting {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgb(0 0 0 / 0.55);
+  /* THE FADE TO BLACK (owner, 2026-10-25: It should look seamless): the screen is
+     about to change hands and the TV goes black for ~2 s while it re-locks,
+     so the page gets there first: dimmed, then black by 0.9 s (nas-tv
+     video.py waits PAGE_FADE = 1 s before stopping the page). */
+  animation: fadein 250ms ease, toblack 500ms ease 400ms forwards;
+}
+.starting .startcard { animation: fadeout 300ms ease 600ms forwards; }
+@keyframes toblack { to { background: #000; } }
+@keyframes fadeout { to { opacity: 0; } }
+.bootcover {
+  position: fixed; inset: 0; z-index: 9999; background: #000; pointer-events: none;
+  animation: fadeout 500ms ease 1s forwards;
+}
+.startcard {
+  padding: var(--group) calc(var(--group) * 2);
+  border-radius: 2.6vh;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 var(--mark-w) var(--accent);
+  text-align: center;
+}
+.starttitle { font-size: 5vh; font-weight: 700; color: #fff; margin-top: var(--tight); }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* The fallback screen's debug panel. */
+.debug { gap: var(--group); }
+.dbtable { display: grid; gap: var(--tight); font-size: 2.6vh; min-width: 60vw; }
+.dbrow { display: flex; gap: var(--group); justify-content: space-between; color: #fff; }
+.dbkey { color: var(--accent); font-weight: 700; }
+
+/* The phone's play panel, big (nas-tv `panel`): over a dimmed home. Cover face:
+   the art large and centred with its words and clock under it. Lyrics face:
+   that column moves left and the words take the right, the lit line a third
+   of the way down, scrolled by transform only. */
+.panel {
+  position: fixed; inset: 0; z-index: 5; clip-path: inset(0 round 48px);   /* LABEL: card-iris-model: a card */
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--lp, 2.6vh); padding: 6vh var(--edge);
+  background: var(--ground); /* SOLID: at 0.95 the home behind bled through - a Continue tile's progress bar read as a stray line under the cover (owner, 2026-10-18) */
+  /* LABEL: panel-rise: step 1 toward the panel growing out of the bottom island (owner, 2026-11-19: Bring it up a notch from the current fade; show it from the bottom, Apple-island style): it rises from
+     where the mini bar sits while it fades in, one motion. Antipattern 1 (ui.md): never several new motions at once. */
+  animation: panelrise 320ms var(--card-ease);
+  transform-origin: 50% 100%;
+}
+@keyframes panelrise { from { opacity: 0; transform: translateY(6vh) scale(0.96); } to { opacity: 1; transform: none; } }
+/* LABEL: song-panel-corners. The panel is a card of its own (owner,
+   2026-11-02: the song panel needs rounded corners of its own): its
+   screen corners round in 48 px, black behind, the same window the
+   panel-out iris opens to and closes from (IRIS_R in main.jsx). Hidden while
+   the iris draws its own frame. */
+/* LABEL: teca-card. Teca itself is a card (owner, 2026-11-02: Teca itself is a card): the screen's corners round in 48 px (IRIS_R), black
+   behind, over every screen; only the hello card sits above it. */
+/* LABEL: quick-facts. The quick facts card: a bar along the top, in the
+   top debug pills' band, styled like the bottom music bar (owner,
+   2026-11-02: not in the middle of the top bar; it hides the debug pills when it shows; should look like the bottom music bar). */
+.factscard {
+  position: fixed; z-index: 8000; left: var(--he); right: var(--he); top: calc(var(--he) * 0.15);
+  height: calc(var(--he) * 0.7); border-radius: calc(var(--he) * 0.35);
+  background: rgb(11 26 24 / 0.94); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  display: flex; align-items: center; gap: 2.4vh; padding: 0 calc(var(--he) * 0.4);
+  font-size: 2vh; line-height: 1; white-space: nowrap; color: var(--secondary, #b9c6c6); pointer-events: none;
+}
+.factscard .fclock { color: #fff; font-weight: 800; font-size: 2.6vh; font-variant-numeric: tabular-nums; }
+.factscard .fpill b { color: #fff; font-weight: 700; margin-left: 0.6vh; }
+.factscard .fgap { flex: 1; }
+html.showfacts .statusline.framecorner, html.showfacts .whereline { opacity: 0; transition: opacity 200ms ease; }
+.pside { width: 52vh; flex: none; }
+.pside .pscrub { margin-top: auto; }
+.part { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: var(--r-card); background: var(--band); }
+.ptitle { font-size: 5vh; font-weight: 800; color: #fff; line-height: 1.1; }
+.pcaption { font-size: 3vh; font-weight: 700; color: var(--secondary); }
+.pscrub { margin-top: var(--item); }
+.pbar { height: 0.8vh; border-radius: 0.4vh; background: rgb(255 255 255 / 0.15); overflow: hidden; }
+.pbar > div { height: 100%; background: var(--accent); transition: width 250ms linear; }
+.ptimes { display: flex; justify-content: space-between; margin-top: var(--tight); font-size: 2.4vh; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.plyrics { flex: 1; height: 88vh; overflow: hidden; position: relative;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 75%, transparent); }
+.plines { transition: transform 600ms ease; will-change: transform; }
+/* max-width 94%: the lit line scales 1.06 from its left edge, so a line that
+   filled the width clipped past the right one (owner, 2026-10-18). */
+.pline { max-width: 94%; font-size: 5.2vh; font-weight: 800; line-height: 1.25; padding: 1.2vh 0; color: #fff;
+  opacity: 0.35; transform-origin: left center; transition: opacity 300ms ease, transform 300ms ease; }
+.pline.past { opacity: 0.22; }
+.pen { font-size: 3.2vh; font-weight: 600; line-height: 1.2; margin-top: 0.6vh; color: var(--secondary); }   /* LABEL: lyrics-english */
+.pline.lit { opacity: 1; transform: scale(1.06); }
+.pnone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lp); height: 100%; font-size: 4vh; font-weight: 700; color: var(--secondary); }
+.pnone .icon { width: 16vh; height: 16vh; }
+/* The OK card over the song panel: the quick menu's look, one button. */
+
+/* The page's build, after the name (owner, 2026-10-18). */
+.build { font-size: var(--caption); font-weight: 700; color: var(--secondary); font-variant-numeric: tabular-nums; margin-left: var(--item); }
+
+/* The expected wait (a fresh page, before the first home): calm, centred. */
+.loadcard { display: grid; justify-items: center; gap: var(--row); animation: breathe 2.4s ease-in-out infinite; }
+.loadcard .mark { width: 12vh; height: 12vh; }
+@keyframes breathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* LYRICS SLIDE AND FADE IN (owner, 2026-10-18): the block is mounted fresh each
+   time the phone switches to lyrics, so the animation plays on every switch. */
+.plyrics { animation: plyrics-in 550ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes plyrics-in {
+  from { opacity: 0; transform: translateY(4vh); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* SearchFieldRow: the first row while searching, and the remote's first
+   stop. A thin opaque capsule: magnifier, the words (bold) and a blinking
+   cursor, one X (the remote's Back). No placeholder. */
+.searchfield {
+  position: relative;
+  height: calc(var(--row-h) * 0.55);
+  margin: var(--group) var(--edge) 0;
+  padding: 0 var(--row);
+  display: flex;
+  align-items: center;
+  gap: var(--item);
+  border-radius: calc(var(--row-h) * 0.275);
+  background: var(--band);
+  font-size: var(--title2);
+  font-weight: 700;
+}
+.searchfield.focus { box-shadow: 0 0 0 var(--mark-w) var(--accent); }
+.searchfield .icon { width: 0.8em; height: 0.8em; }
+.sficon { color: var(--secondary); }
+.caret {
+  width: 0.08em; height: 1.05em; margin-left: calc(-1 * var(--item));
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.fieldsec { padding-top: 0; }
+/* While searching every section's rows are shown, like the phone's list: the
+   outside sources sit below the library's results, not hidden until reached. */
+.searching .section .railview { opacity: 1; visibility: visible; }
+.sectionhead .count { margin-left: 0.35em; color: var(--secondary); font-weight: 600; }
+/* "TO GET" ROWS ARE ONE SHAPE (owner, 2026-10-21: More consistent): every
+   picture sits in the same square box on its type's tint, like the phone's
+   fixed 67-wide art column, filling it (2026-11-09: no letterboxing). */
+.column.plain .thumb { aspect-ratio: 1; background: var(--hue, var(--sheen)); }
+.column.plain .thumb img { object-fit: cover; }   /* fills, never letterboxed (owner, 2026-11-09: Fill the square, no letterboxing) */
+
+/* ExternalRow's verbs: equal circles, the same size on every row, so the
+   buttons line up down the rail. Teal = it acts; the remote's highlight is
+   a solid teal disc. */
+.verbs { margin-left: auto; display: flex; gap: var(--item); align-items: center; }
+.obtn {
+  position: relative;
+  width: calc(var(--row-h) * 0.38); height: calc(var(--row-h) * 0.38);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgb(41 184 168 / 0.18);
+  color: var(--accent);
+}
+.obtn .icon { width: 45%; height: 45%; }
+.obtn.focus { background: var(--accent); color: var(--ground); }
+.obtn.have { background: transparent; color: #3ad37a; }
+.obtn.have .icon { width: 80%; height: 80%; }
+.obtn.stage {
+  color: var(--c);
+  background:
+    radial-gradient(closest-side, rgb(11 26 24) 82%, transparent 84%),
+    conic-gradient(var(--c) var(--p), rgb(255 255 255 / 0.12) 0);
+}
+.obtn.stage.turning { animation: turn 1.2s linear infinite; }
+.obtn.stage.turning .icon { animation: turn 1.2s linear infinite reverse; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.obtn.stage.focus { box-shadow: 0 0 0 var(--mark-w) var(--accent); }
+.spinner {
+  /* Fixed and unshrinkable: inside the heading's flex row it was squeezed
+     to a sliver (owner, 2026-10-21: Doesn't render properly (bug)). */
+  display: inline-block; /* computed inline here: an inline box ignores width/height */
+  flex: none;
+  box-sizing: border-box;
+  width: 3.2vh; height: 3.2vh; margin-left: 1.2vh; align-self: center;
+  border-radius: 50%;
+  border: 0.45vh solid rgb(41 184 168 / 0.25);
+  border-top-color: var(--accent);
+  animation: turn 0.9s linear infinite;
+}
+
+/* The app picker and the apps above teca: full screen over the ground. */
+.appscreen {
+  position: fixed; inset: 0; z-index: 11;
+  background: var(--ground);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 0 var(--edge);
+  gap: 5vh;
+  animation: fadein 200ms ease;
+}
+/* The app menu: a dropdown at the top left over a dark scrim. */
+.menuscrim { position: fixed; inset: 0; z-index: 50; background: rgb(3 14 13 / 0.78); animation: fadein 150ms ease; }
+.appmenu {
+  position: fixed; z-index: 51; top: 5vh; left: var(--edge);
+  min-width: 26vw; padding: 1vh;
+  border-radius: var(--r-card); background: var(--band);
+  box-shadow: 0 0 0 1px var(--faint), 0 3vh 8vh rgb(0 0 0 / 0.7);
+  display: flex; flex-direction: column; gap: 0.6vh;
+  transform-origin: top left; animation: menuin 160ms ease;
+}
+@keyframes menuin { from { opacity: 0; transform: translateY(-1.5vh) scale(0.97); } to { opacity: 1; transform: none; } }
+.glance { padding: 1.6vh 1.6vw 2vh; margin-bottom: 0.6vh; border-bottom: 1px solid var(--faint); }
+.gclock { font-size: var(--title); font-weight: bold; line-height: 1; }
+.gdate { font-size: var(--subhead); color: var(--secondary); margin-top: 0.6vh; }
+.gstats { display: grid; grid-template-columns: repeat(3, auto); gap: 1.2vh 2vw; margin-top: 2vh; }
+.gstat { display: flex; flex-direction: column; }
+.glabel { font-size: var(--footnote, 1.8vh); color: var(--secondary); }
+.gval { font-size: var(--subhead); font-weight: 700; color: var(--accent); }
+.gstat.warn .gval { color: rgb(230 70 70); }
+.menuhead { display: flex; align-items: center; gap: 1.2vw; padding: 1.6vh 1.6vw 1.2vh; font-size: var(--title2); font-weight: bold; border-bottom: 1px solid var(--faint); margin-bottom: 0.6vh; }
+.lightbar { margin-left: auto; width: 7vw; height: 1vh; border-radius: 0.5vh; background: var(--ground); overflow: hidden; }
+.lightbar span { display: block; height: 100%; background: rgb(255 214 120); }
+.menurow .lightbar + .menuhere { margin-left: 1vw; min-width: 4.5em; text-align: right; }
+.menurow.lit .menuname { color: rgb(255 226 160); }
+.menurow.focus.lit .menuname { color: var(--ground); }
+.menurow.gone { opacity: 0.5; }
+.appmenu.stackcard { animation: none; pointer-events: none; min-height: 40vh; }
+.roomchips { display: flex; flex-wrap: wrap; gap: 0.6vw; }
+.roomchip { font-size: var(--subhead); padding: 0.4vh 0.9vw; border-radius: 2vh; color: var(--secondary); box-shadow: inset 0 0 0 1px var(--faint); }
+.roomchip.on { color: var(--ground); background: rgb(255 214 120); box-shadow: none; }
+.helpscrim { z-index: 60; }
+.helpcard { position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64vw; max-height: 86vh; overflow: hidden;
+  padding: 3vh 2.6vw; border-radius: var(--r-card); background: var(--band); box-shadow: 0 0 0 1px var(--faint), 0 3vh 8vh rgb(0 0 0 / 0.7); animation: helpin 180ms ease-out both; will-change: transform, opacity; }
+/* Its own entrance: the shared menuin animation replaced the centring
+   transform, so the card slid in off-centre and jumped (owner, 2026-10-23). */
+@keyframes helpin { from { opacity: 0; transform: translate(-50%, -47%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.helptitle { font-size: var(--title2); font-weight: bold; margin-bottom: 2vh; }
+.helptitle span { font-size: var(--subhead); font-weight: 400; color: var(--secondary); margin-left: 1em; }
+.helpkeys { display: grid; grid-template-columns: max-content 1fr; gap: 1.1vh 2vw; font-size: var(--subhead); }
+.helpkey { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.helpdo { color: white; }
+.helpsub { grid-column: 1 / -1; margin-top: 1vh; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary); }
+/* The quick menu (Menu key): a mini player at the top right, no scrim, so
+   the screen under it (Loops) stays readable. Fixed width and reserved text
+   lines: no shift when the song changes. */
+.appmenu.quickmenu { left: auto; right: var(--edge); width: 34vw; min-width: 0; z-index: 70; transform-origin: top right; padding: var(--lp); gap: var(--lp); }
+.quicknow { display: flex; align-items: center; gap: var(--lp); }
+.quicknow.dim { opacity: 0.6; }
+.quickart { width: 14vh; height: 14vh; flex: none; border-radius: calc(var(--r-card) * 0.6); object-fit: cover; background: var(--ground); }
+.quickart.blank { display: flex; align-items: center; justify-content: center; color: var(--secondary); }
+.quickart.blank svg { width: 6vh; height: 6vh; }
+.quicktext { min-width: 0; flex: 1; }
+.quicktitle { font-size: var(--title2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quickcap { font-size: var(--subhead); color: var(--secondary); margin-top: 0.8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quickbtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--lp); }
+.quickbtn { display: flex; flex-direction: column; align-items: center; gap: 1vh; padding: 1.8vh 0 1.4vh; border-radius: calc(var(--r-card) * 0.7);
+  background: var(--ground); font-size: var(--subhead); color: var(--secondary); }
+.quickbtn svg { width: 5vh; height: 5vh; color: var(--accent); }
+.quickbtn.focus { background: var(--accent); color: var(--ground); }
+.quickbtn.focus svg { color: var(--ground); }
+.quickbtn.gone { opacity: 0.4; }
+.quickbtn.on { box-shadow: inset 0 0 0 0.3vh var(--accent); color: var(--accent); }
+.quicktempo .conf.low { opacity: 0.6; }
+.quickvol .lightbar { flex: 1; margin-left: 0; }
+.quickvol .lightbar span { background: var(--accent); }
+.quickvol.focus .lightbar span { background: var(--ground); }
+.quickvol.focus .lightbar { background: rgb(0 0 0 / 0.25); }
+.menuscrim.deep { background: rgb(4 18 16 / 0.86); }
+.menusub { padding: 1.2vh 1.6vw 0.4vh; font-size: var(--footnote, 1.8vh); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary); border-top: 1px solid var(--faint); margin-top: 0.6vh; }
+.huebar { position: relative; margin-left: auto; width: 12vw; height: 1.2vh; border-radius: 0.6vh;
+  background: linear-gradient(90deg, hsl(0 100% 55%), hsl(60 100% 55%), hsl(120 100% 55%), hsl(180 100% 55%), hsl(240 100% 55%), hsl(300 100% 55%), hsl(360 100% 55%)); }
+.huemark { position: absolute; top: 50%; width: 2.6vh; height: 2.6vh; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 0.35vh white, 0 0 1.5vh rgb(0 0 0 / 0.6); }
+
+.menurow { display: flex; align-items: center; gap: 1.4vw; padding: 1.6vh 1.6vw; border-radius: calc(var(--r-card) * 0.7); }
+.menurow.focus { background: var(--accent); color: var(--ground); }
+.menuicon { width: 4.5vh; height: 4.5vh; color: var(--accent); flex: none; }
+.menurow.focus .menuicon { color: var(--ground); }
+.menuname { font-size: var(--title2); font-weight: bold; }
+.menuhere { margin-left: auto; font-size: var(--subhead); font-weight: 700; color: var(--secondary); }
+.menurow.focus .menuhere { color: var(--ground); opacity: 0.7; }
+.applayer { position: fixed; inset: 0; z-index: 10; background: var(--ground); animation: fadein 200ms ease; }
+.apptitle { font-size: var(--title); font-weight: bold; }
+
+.ctltile.focus { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+
+.ctlgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vh 2vw; }
+.ctltile {
+  height: 24vh;
+  border-radius: var(--r-card);
+  background: var(--band);
+  display: flex; flex-direction: column; justify-content: center; gap: 1.5vh;
+  padding: 0 3vw;
+}
+.ctlicon { width: 6vh; height: 6vh; }
+.ctlname { font-size: var(--title2); font-weight: bold; }
+.ctlstate { display: flex; align-items: center; gap: 0.4em; font-size: var(--subhead); font-weight: 700; }
+.ctlstate .icon { width: 1.6em; height: 1.6em; }
+.ctltile.on .ctlicon, .ctltile.on .ctlstate { color: var(--accent); }
+.ctltile.off { opacity: 0.75; }
+.ctltile.pending .ctlstate { color: var(--secondary); }
+.ctlspin { width: 1.4em; height: 1.4em; border-radius: 50%; border: 0.35vh solid rgb(41 184 168 / 0.25); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+.ctltile.off .ctlicon, .ctltile.off .ctlstate { color: var(--secondary); }
+/* Loops: one lane per looper layer, notes as bars, a teal playhead. */
+.appscreen.loops { justify-content: flex-start; padding-top: 8vh; padding-bottom: 8vh; gap: 4.5vh; }
+.loophead.rec { background: rgb(230 70 70); }
+.barline { position: absolute; z-index: 1; pointer-events: none; top: -1vh; bottom: -1vh; width: 0.15vw; background: rgb(255 255 255 / 0.35); }
+.halfline { position: absolute; z-index: 1; pointer-events: none; top: 25%; bottom: 25%; width: 0.08vw; background: rgb(255 255 255 / 0.08); }
+.beatline { position: absolute; z-index: 1; pointer-events: none; top: 0; bottom: 0; width: 0.1vw; background: rgb(255 255 255 / 0.14); }
+.looplanes { flex: 1; min-height: 0; margin-left: 3.6vw; display: flex; flex-direction: column; justify-content: center; }
+.lanestack { position: relative; display: flex; flex-direction: column; gap: 2vh; max-height: 100%; }
+.looplane {
+  position: relative; flex: 0 1 14vh; min-height: 4vh;
+  border-radius: var(--r-card);
+  background: var(--band);
+}
+.looplane.focus { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.looplane.off .loopnote, .looplane.muted .loopnote { opacity: 0.25; }
+.looplane.alone .loopnote { background: white; }
+.lanesound { position: absolute; left: 1.2vw; top: 0.8vh; z-index: 3; font-size: var(--footnote, 1.8vh); font-weight: 700; color: var(--secondary); }
+.lanemode { position: absolute; right: 1.2vw; top: 0.8vh; z-index: 3; font-size: var(--footnote, 2vh); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--secondary); }
+.lanemode { display: flex; align-items: center; gap: 0.6em; }
+.lanemode .keymode { color: white; margin-right: 0.8em; }
+.lanevol { display: inline-block; width: 6vw; height: 0.8vh; border-radius: 0.4vh; background: var(--band); box-shadow: inset 0 0 0 1px var(--faint); overflow: hidden; }
+.lanevol span { display: block; height: 100%; background: var(--accent); }
+.looplane.alone .lanemode { color: white; }
+.looplane.live { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) rgb(230 70 70); }
+.loopnote { position: absolute; height: 0.9vh; min-width: 0.4vw; border-radius: 0.45vh; background: var(--accent); }
+/* LABEL: note-flash: notes sit above the cursor (z 2), the cursor above the lane's ground; a sounding note lights */
+.loops .loopnote { z-index: 3; }
+.loops .loopnote.on { background: white; box-shadow: 0 0 1.2vh var(--accent); }
+/* LABEL: lane-fill: notes run the lane's full height, so its title and mode ride above them on a solid backing */
+.loops .lanesound, .loops .lanemode { z-index: 2; background: var(--band);   /* LABEL: lane-labels-back (owner, 2026-11-15: Layer label and the 80% bars go on the back of the layers): over the grid (1), under the notes (3) */
+   border-radius: 0.6vh; padding: 0 0.6vh; }
+.loopnote.picked { background: white; z-index: 4; box-shadow: 0 0 0 0.35vh var(--accent), 0 0 2vh var(--accent); }
+.looplane.live .loopnote { background: rgb(230 70 70); }
+.laneicons { position: absolute; left: -3.2vw; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.4vh; color: var(--secondary); }
+.laneicons svg { width: 2.2vw; height: 2.2vw; }
+
+.knob { display: flex; flex-direction: column; gap: 0.8vh; font-size: var(--subhead); font-weight: 700; }
+.knob.off { opacity: 0.5; }
+
+.knobbar { width: 100%; height: 1.6vh; border-radius: 0.8vh; background: var(--band); overflow: hidden; }
+.knobbar > div { height: 100%; background: var(--accent); transition: width 80ms linear; }
+
+.headtrack { position: absolute; z-index: 2; inset: 0; will-change: transform; pointer-events: none; animation-name: sweep; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes sweep { from { transform: translateX(0); } to { transform: translateX(100%); } }
+.loophead { position: absolute; left: 0; top: -1vh; bottom: -1vh; width: 0.12vw; background: rgb(255 255 255 / 0.35); border-radius: 0.1vw; }   /* LABEL: note-flash: faint and thin, behind the notes (owner, 2026-11-14: Fainter, thinner cursor) */
+/* A preview opening (homeui takes seconds): its button turns into a spinner.
+   Playing: the button is solid teal, the row wears the playing mark. */
+.obtn.opening .icon { visibility: hidden; }
+.obtn.opening::before {
+  content: ""; position: absolute; inset: 22%;
+  border-radius: 50%;
+  border: 0.4vh solid rgb(41 184 168 / 0.25);
+  border-top-color: var(--accent);
+  animation: turn 0.9s linear infinite;
+}
+.obtn.playing { background: var(--accent); color: var(--ground); }
+.row.offer.playing .rtitle { color: var(--accent); }
+
+/* The volume display (nas-tv `volume`): every press, 2 s. At the top it
+   reads "Max" and gives a small bump, so a press at 100 is never silent. */
+.volhud {
+  /* LABEL: volume-card (owner, 2026-12-05, a round of looks): solid band, card corners, no hairline, one padding --lp
+     round the edges and half of it between speakers, as wide as its widest line, middle left by the remote's volume keys.
+     video.py draws the same card over a film from the same numbers (cards.py Kit). */
+  position: fixed; top: 50%; transform: translateY(-50%); left: 4vw; width: max-content;   /* middle left, by the remote's volume keys (owner, 2026-12-05: it sits on the left, a placement issue; put it middle left) */
+  box-sizing: border-box; z-index: 80;   /* as wide as its widest line (owner: as short as the widest text) */   /* above the panel (5) and every menu */
+  display: grid; gap: calc(var(--lp) / 2); padding: var(--lp);   /* half a padding between speakers (owner: less space between rows) */
+  border-radius: var(--r-card); background: var(--band);   /* no hairline (owner, 2026-12-05: No border on the card) */
+  font-size: var(--subhead); font-weight: 700;
+  animation: fadein 150ms ease;   /* LABEL: volume-hud: no flash (owner, 2026-11-09: Don't flash) */
+}
+.volhud .icon { width: 3.6vh; height: 3.6vh; color: var(--accent); }
+.vollayout { font-size: var(--subhead); color: var(--secondary); padding-bottom: var(--tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.volrow { display: grid; grid-template-columns: 1fr; gap: 0.6vh;   /* LABEL: volume-card: the name line, its bar right under it
+  (owner, 2026-12-05: Text closer to the bars., show bars between text rows; that's more space-efficient) */
+  color: rgb(255 255 255 / 0.7); }
+.volrow.dim { opacity: 0.45; }
+.volname { display: flex; align-items: center; gap: 0.5em; white-space: nowrap; }
+.volname .volicon { width: 1.1em; height: 1.1em; flex: none; }   /* LABEL: speaker-icons */   /* LABEL: volume-rolands: a speaker the keys skip right now */
+.volrow.master { color: #f5c542; }
+.volrow.master .volbar > div { background: #f5c542; }
+.volbar { position: relative; width: 100%; height: 1.4vh;   /* thicker than a progress line (owner: make the bars thicker) */
+  border-radius: 1vh; background: rgb(255 255 255 / 0.15); overflow: hidden; }
+.volbar > div { position: absolute; left: 0; top: 0; height: 100%; background: var(--accent); transition: width 150ms ease, left 150ms ease; }
+/* LABEL: volume-bars: the trim's section: a cut shows what it takes off, a lift what it adds */
+.volbar > div.cut { background: rgb(255 255 255 / 0.32); }
+.volbar > div.lift { background: #ff8a3d; }
+.vollevel { margin-left: 0.4em; font-variant-numeric: tabular-nums; }
+.volhud.max { animation: fadein 150ms ease, bump 250ms ease; }
+@keyframes bump { 40% { transform: translateY(-50%) translateX(-0.8vw); } }   /* keeps the centring */
+
+/* The air-mouse cursor: a teal ring with a dark edge, above everything,
+   never in the way of what it points at. */
+/* LABEL: debug-pick: the pointer's debug outline and breadcrumbs; teal, flashing white when OK logs it */
+.debugpick { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 2147483600; outline: 0.3vh dashed var(--accent);
+  outline-offset: -0.15vh; transition: outline-color 120ms; }
+.debugpick.picked { outline-color: #fff; outline-style: solid; }
+.debugpick span { position: absolute; left: 0; bottom: 100%; margin-bottom: 0.4vh; padding: 0.3vh 0.8vh; border-radius: 0.6vh;
+  background: var(--ground); color: var(--accent); font: 500 1.8vh "JetBrains Mono", monospace; white-space: nowrap; }
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 50;
+  width: 3.2vh; height: 3.2vh; margin: -1.6vh 0 0 -1.6vh;
+  border-radius: 50%;
+  border: 0.5vh solid var(--accent);
+  box-shadow: 0 0 0 0.25vh rgb(0 0 0 / 0.6), inset 0 0 0 0.25vh rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* A list (All N, an album, a playlist...): ContainerScreen's heading. */
+.listhead { padding: var(--group) var(--edge) 0; }
+.listtitle { font-size: var(--title); font-weight: bold; line-height: 1.1; }
+
+/* The actions list (Info): ItemActionsSheet on the TV, a sheet at the right. */
+.actscreen {
+  position: fixed; inset: 0; z-index: 35;   /* above the big panel (5) and the full-screen Lights (30; owner, 2026-11-02: the menu should show atop the full-screen lights panel) */
+  background: rgba(0, 0, 0, 0.55);
+  display: flex; justify-content: flex-end;
+  animation: fadein 200ms ease;
+}
+.actsheet {
+  width: 34vw; height: 100%;
+  background: var(--ground);
+  padding: 6vh 2.5vw;
+  display: flex; flex-direction: column; gap: 3vh;
+  box-sizing: border-box;
+}
+.acthead { display: flex; align-items: center; gap: 1.2vw; }
+.actart { width: 12vh; height: 12vh; object-fit: cover; border-radius: var(--r-card); background: var(--band); flex: none; }
+.acttext { min-width: 0; }
+.acttitle { font-size: var(--title2); font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actsub { font-size: var(--subhead); opacity: 0.7; margin-top: 0.4vh; }
+.actrows { display: flex; flex-direction: column; gap: 1vh; overflow: hidden; }
+.actrow {
+  display: flex; align-items: center; gap: 1vw;
+  padding: 1.6vh 1.2vw;
+  border-radius: var(--r-card);
+  background: var(--band);
+  font-size: var(--subhead); font-weight: 700;
+  flex: none;
+}
+.actrow.focus { box-shadow: inset 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.actrow.on .acticon { color: var(--accent); }
+.acticon { width: 3.4vh; height: 3.4vh; flex: none; }
+.actname { flex: 1; }
+/* LABEL: song-rate: the Like bar split in three, same outer size; the chosen part filled. */
+.actsegs { flex: 1; display: flex; align-self: stretch; margin: -1.6vh -1.2vw; }
+.actrows .actsegs { margin-top: 0; margin-bottom: 0; }
+.actseg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.6vw; border-radius: var(--r-card); }
+.actseg + .actseg { border-left: 1px solid rgb(255 255 255 / 0.1); }
+.actseg:first-child .acticon { color: var(--accent); }
+.actseg.sel { background: var(--accent); color: var(--bg, #000); }
+.actseg.sel .acticon { color: inherit; }
+.actrate { font-variant-numeric: tabular-nums; min-width: 1.4em; }
+.actmore { width: 2.4vh; height: 2.4vh; opacity: 0.6; }
+.actnote { font-size: var(--subhead); color: var(--accent); }
+
+/* The mini bar's buttons (play/pause, skip): a round pill when highlighted. */
+.mbtn { display: inline-flex; border-radius: 999px; padding: 0.8vh; margin-left: var(--group); }
+
+.mbtn.focus { background: var(--accent); color: var(--ground); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.bar { width: 1.6vw; height: 22vh; border-radius: 0.8vw; background: var(--band); box-shadow: inset 0 0 0 1px var(--faint); transition: transform 120ms linear; }
+.leds { display: grid; grid-template-columns: repeat(4, 6vh); gap: 2.4vh; }
+
+.hits { display: flex; gap: 4vw; font-size: var(--subhead); font-weight: 700; color: var(--secondary); align-items: center; }
+.hit { display: flex; align-items: center; gap: 0.8vw; }
+.hit b { color: var(--accent); }
+
+.hit .conf { font-weight: 400; }
+.flash { width: 2.4vh; height: 2.4vh; border-radius: 50%; animation: flash 300ms ease-out both; }
+.flash.kick { background: rgb(255 140 60); }
+.flash.hat { background: rgb(150 220 255); }
+@keyframes flash { from { opacity: 1; transform: scale(1.3); } to { opacity: 0.12; transform: scale(1); } }
+
+/* Loops: the project (beat) row above the lanes. */
+.projrow { display: flex; align-items: baseline; gap: 1vw; padding: 1vh 1.4vw; margin-left: 3.6vw; border-radius: var(--r-card); font-size: var(--subhead); }
+.projrow.focus { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.projlabel { color: var(--secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.projname { font-size: var(--title2); font-weight: bold; }
+.projarrow { color: var(--secondary); font-size: var(--title2); opacity: 0.5; }
+.projrow.focus .projarrow { color: var(--accent); opacity: 1; }
+.projcount { color: var(--secondary); }
+/* LABEL: keys-rolands: the speaker path, live; the teal ring while every speaker plays the keys (ux.md: a setting
+   that is on wears the ring). Fixed width so the row does not move when it flips. */
+.projpath { margin-left: 1.2vw; color: var(--secondary); padding: 0.2vh 0.6vw; border-radius: 1vh; white-space: nowrap; }
+.projpath.on { color: white; box-shadow: 0 0 0 0.3vh var(--accent); }
+.projnew { margin-left: auto; color: var(--accent); font-weight: 700; }
+
+/* LOOPS LAYOUT (owner, 2026-10-23): one padding (--lp) for every edge and gap. */
+.appscreen.loops { --lp: 2.6vh; padding: var(--lp); gap: var(--lp); justify-content: flex-start; }
+.looptop { display: grid; grid-template-columns: 1fr auto; gap: var(--lp); align-items: start; }
+
+.loopmid { display: flex; flex-direction: column; gap: calc(var(--lp) * 0.4); min-width: 0; }
+.loops .projrow { margin-left: 0; padding: 0.6vh 1.4vw; }
+.loops .projname { font-size: var(--subhead); }
+.loops .projarrow { font-size: var(--subhead); }
+/* Columns as wide as the widest cell's content, all equal (1fr in a
+   max-content grid), so the bars are no longer than needed (owner). */
+/* The knob bank: bank B turns the knobs' accent green; a switch flashes
+   "Bank A/B" over them for a moment (no layout space taken). */
+.knobside { position: relative; }
+.kbankflash { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font-size: var(--title2); font-weight: 700; color: white; background: rgb(0 0 0 / 0.7); border-radius: calc(var(--r-card) * 0.6);
+  animation: bankflash 1.2s ease forwards; }
+/* LABEL: sound-list: knob 5's sounds over the knob grid while it turns; solid, the current one white on the accent. */
+/* Four columns the knob card's width, as many rows as the sounds need, from the card's top down over the lanes, a long
+   name wrapping in its cell (owner, 2026-11-20: Knob 5 selections are cut off; use more vertical space): 7 rows of 60 sounds made 9 columns, off the right of the screen. */
+.ksoundlist { position: absolute; inset: 0 0 auto 0; min-height: 100%; z-index: 30;   /* over the lanes' notes (3-6) */ display: grid; grid-auto-flow: column;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 7), auto); align-content: start; gap: 0.2vh 1.2vw; padding: 1vh 1vw; pointer-events: none; background: rgb(18 18 20);
+  border-radius: calc(var(--r-card) * 0.6); font-size: 1.5vh; color: rgb(150 150 155); }
+.ksoundlist > div { padding: 0.25vh 0.6vw; border-radius: 0.6vh; overflow-wrap: anywhere; }
+.ksoundlist > .cur { color: white; background: var(--accent, #3a6df0); font-weight: 700; }
+@keyframes bankflash { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+/* FIXED COLUMNS (owner, 2026-10-23): sized to the text they held, the grid
+   grew and shrank as knob 5's sound name changed. 17ch fits "Overdrive
+   guitar"; anything longer ends in an ellipsis. */
+.knobgrid { display: grid; width: max-content; font-size: var(--footnote, 1.8vh); grid-template-columns: repeat(4, calc(17ch + 1.6vw)); gap: calc(var(--lp) * 0.5) calc(var(--lp) * 0.8); }
+.kcell { display: flex; flex-direction: column; gap: 0.5vh; padding: 0.8vh 0.8vw; border-radius: calc(var(--r-card) * 0.6); background: var(--band); }
+.kcell.off { opacity: 0.45; }
+.kname { font-size: var(--footnote, 1.8vh); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kname i { font-style: normal; font-weight: 400; color: var(--secondary); margin-right: 0.5em; }
+.kcell .knobbar { height: 0.8vh; background: var(--ground); }
+.kval { font-size: var(--footnote, 1.8vh); color: var(--accent); font-weight: 700; min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loops .looplanes { flex: 1; min-height: 0; margin-left: 0; display: flex; flex-direction: column; }
+.loops .lanestack { flex: 1; min-height: 0; justify-content: stretch; }
+.loops .looplane { flex: 1 1 0; min-height: 3vh; max-height: 30vh; }   /* LABEL: lane-zoom: the freed rows' space */
+.projnew.hidden { visibility: hidden; }
+
+/* LOOPS TYPE (owner, 2026-10-23): monospace, bold, strict: every label and
+   number in the same face so columns line up and nothing changes width. */
+.appscreen.loops, .appscreen.loops * { font-family: "JetBrains Mono", monospace; font-weight: 700 !important; letter-spacing: 0; }
+.appscreen.loops .projname { font-weight: 800 !important; }
+.appscreen.loops .projlabel { text-transform: uppercase; letter-spacing: 0; width: 7ch; }
+.appscreen.loops .kname i, .appscreen.loops .conf { font-style: normal; }
+/* AFFORDANCE (owner, 2026-10-23): what the remote can select wears a faint
+   outline at rest and the teal one when highlighted; physical knobs do not. */
+.loops .projrow.pick { box-shadow: inset 0 0 0 1px var(--faint); }
+.loops .projrow.pick.focus { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.loops .looplane:not(.pass) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.loops .looplane.focus { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.loops .looplane.pass.live { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) rgb(230 70 70); }
+.loops .laneicons { display: none; }
+.loops .lanesound { color: white; }
+
+/* POLISH (2026-10-23): every app screen shares the Loops type and padding. */
+:root { --lp: 2.6vh; }
+.appscreen, .appmenu, .helpcard, .appscreen *, .appmenu *, .helpcard * { font-family: "JetBrains Mono", monospace; font-weight: 700; letter-spacing: 0; }
+.appscreen { padding: var(--lp); gap: var(--lp); }
+.appscreen .apptitle { display: none; }
+.appmenu { top: var(--lp); left: var(--lp); }
+.helpcard { padding: calc(var(--lp) * 1.5); }
+.helptitle, .menuname, .gclock { font-weight: 800; }
+.glance { padding: var(--lp); }
+.menurow, .menuhead, .menusub { padding-left: var(--lp); padding-right: var(--lp); }
+/* Icons in text: a touch bigger than a letter, centred on the line. */
+.nfi { display: inline-block; font-size: 1.35em; line-height: 1; vertical-align: -0.12em; }
+/* Lane label strip, notes below it; cursor and grid flush with the lanes. */
+.loops .lanesound { top: 0.9vh; left: 1.2vw; font-size: var(--subhead); display: flex; align-items: center; gap: 0.6ch; white-space: pre; }
+.loops .lanemode { top: 0.9vh; font-size: var(--subhead); }
+.loops .barline, .loops .beatline, .loops .halfline, .loops .loophead { top: 0; bottom: 0; }
+.loops .halfline { top: 30%; bottom: 30%; }
+
+/* Controls: the same padding, the grid fills the screen. */
+.appscreen.controls { justify-content: flex-start; }
+.appscreen.controls .ctlgrid { flex: 1; grid-auto-rows: 1fr; gap: var(--lp); }
+.appscreen.controls .ctltile { height: auto; }
+/* RECORDING (owner, 2026-10-23): a red frame around the whole screen, an
+   overlay on the edge so nothing moves when it comes and goes. */
+.appscreen.loops::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  box-shadow: inset 0 0 0 0.6vh rgb(230 70 70); opacity: 0; transition: opacity 200ms ease; }
+.appscreen.loops.recording::after { opacity: 1; }
+/* One line per row (2026-10-23): with the knob grid at a fixed width the
+   left column is narrow, and chips and text wrapped ("Mic" over "1"). Long
+   text ends in an ellipsis instead. */
+.loops .projrow { flex-wrap: nowrap; white-space: nowrap; min-width: 0; overflow: hidden; }
+.loops .projrow .roomchip { white-space: nowrap; flex: none; }
+.loops .projrow .projname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The row's hint (OK: ...) floats over its right end, so the row's own text
+   keeps the full width whether or not the row is highlighted. */
+.loops .projrow { position: relative; }
+
+.loops .projrow .projnew { position: absolute; right: 1vw; top: 50%; transform: translateY(-50%); padding: 0.3vh 0.8vw;
+  border-radius: 1vh; background: var(--band); box-shadow: 0 0 2vh 1vh var(--band); }
+/* Song row: the item the remote is on is outlined; tracks show their mode. */
+.loops .roomchip.cur { box-shadow: 0 0 0 0.3vh white; }
+
+/* THE SOUND, BESIDE THE COVER (main.jsx SoundInfo, owner 2026-10-25): the
+   waveform (L up, R down), bass and highs strips, live meters, every fact
+   homeui measured, the file's path, and the songs before and after. Fixed
+   heights everywhere: a fact arriving never moves anything (space reserved). */
+.panel.cover { justify-content: flex-start; align-items: stretch; overflow: hidden; }   /* the whole card strip moves together */
+/* THE CARD (owner, 2026-10-25: Everything sits in a card; nothing sits directly on the background): band colour, card corners, one
+   padding. Every group on the panel is one. */
+.pcard { background: var(--band); border-radius: var(--r-card); padding: var(--lp, 2.6vh);
+  display: flex; flex-direction: column; gap: var(--row); min-width: 0;
+  overflow: hidden; clip-path: inset(0 round var(--r-card)); }   /* clip the bars' GPU layers inside the separately shadowed wrapper */
+/* Now card: the meters stand beside the analyser, as tall as it. */
+/* L/R: two bars that fill their card edge to edge, nothing else in it. */
+.lrcard { flex: none; flex-direction: row; gap: 0.8vh; }
+
+.meters { display: flex; gap: 1.6vh; flex: none; }
+
+/* Timeline labels sit on the wave's top-left corner, taking no room. */
+.band { position: relative; }
+
+.lyricscard { flex: 1; height: 88vh; padding: 0 var(--lp, 2.6vh); }
+/* ONE SPACING (owner, 2026-10-25: Consistent padding between all cards):
+   --lp inside every card, between cards, and between the two columns. */
+.sound { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--lp, 2.6vh);
+  animation: plyrics-in 550ms cubic-bezier(.2, .8, .2, 1) both; }
+.wave { position: relative; width: 100%; flex: none; }
+.wave.big { height: 12vh; }
+.wave.band { height: 8vh; }
+.wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.bands { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--lp, 2.6vh); }
+.band { display: flex; flex-direction: column; gap: 0.6vh; min-width: 0; }
+
+.meter { display: flex; align-items: center; gap: var(--item); }
+
+.factgrid { display: grid; grid-template-columns: 1fr; column-gap: var(--lp, 2.6vh); row-gap: 0.2vh; }
+.fact { display: flex; justify-content: space-between; gap: var(--item); font-size: 1.8vh; line-height: 1.35;
+  min-width: 0; }
+.fk { color: var(--secondary); font-weight: 700; white-space: nowrap; text-transform: capitalize; }
+.fv { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  text-align: right; }
+/* Text too long for its box glides (Glide, glide.jsx), never an ellipsis. */
+.glide { white-space: nowrap; overflow: hidden; min-width: 0; }
+.glide > span { display: inline-block; will-change: transform; }
+.glide.over { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.glide.over > span { animation: glide var(--glide-t, 6s) ease-in-out infinite alternate; }
+@keyframes glide { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(calc(-1 * var(--over))); } }
+.fpath { flex: none; font-size: 2.2vh; font-weight: 800; color: #fff; height: 2.4vh; }
+.hood { display: grid; grid-template-columns: 1fr 1fr; gap: var(--item); margin-top: var(--item); }
+.hood.single { grid-template-columns: 1fr; }
+.pside .hood { opacity: 1; transition: opacity 500ms ease; }
+.idle .pside .hood { opacity: 0; pointer-events: none; }
+.idle-footer-hidden .pside .hood { display: none; }   /* Before/Next and, for a song alone, Radio/Random (owner, 2026-10-31: Radio and random buttons hide like prev/next) */
+.nb { display: flex; align-items: center; gap: var(--row); padding: var(--item); border-radius: var(--r-card);
+  background: var(--ground); min-width: 0; }
+.nb.none { opacity: 0.4; }
+.nbart { width: 5.5vh; height: 5.5vh; flex: none; border-radius: calc(var(--r-card) * 0.6); object-fit: cover; background: var(--ground); }
+.nbart:not(img) { display: grid; place-items: center; color: var(--accent); }
+.nbart .icon { width: 60%; height: 60%; }
+.nbtext { min-width: 0; }
+.nblabel { font-size: 1.8vh; font-weight: 700; color: var(--secondary); }
+.nbtitle { font-size: 2.2vh; font-weight: 800; color: #fff;
+  /* LABEL: hood-clamp: two lines at most, one for the artist: a 4-line Next ("deadmau5 ft. Gerard Way - Professional
+     Griefers") grew the footer until the song's own title above it was fitted at 17 px (2026-11-19, layout-lint walk) */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.nbcap { font-size: 2vh; font-weight: 700; color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.swait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.8vh; font-weight: 700; color: var(--secondary); }
+
+/* The live analyser: 160 slices, 30 Hz to 18 kHz on a log scale. */
+/* The analyser box: the parts' key on its own row at the top, the slices,
+   the Hz marks under them. Nothing is drawn outside the box. */
+.live { position: relative; flex: none; height: 21vh; }
+.live canvas { position: absolute; inset: 3vh 0 2.2vh 0; width: 100%; height: calc(100% - 5.2vh); display: block; }
+.hz { position: absolute; left: 0; right: 0; bottom: 0; height: 2vh; }
+
+.hz span { position: absolute; white-space: nowrap; transform: translateX(-50%); font-size: 1.6vh; font-weight: 700; color: var(--secondary); }
+/* The ends sit inside the box: the first from its left edge, the last to its right. */
+.hz span.lo { transform: none; }
+.hz span.hi { transform: translateX(-100%); }
+.pcard.timeline { flex: 1; justify-content: space-between; }
+
+/* FULL BLEED (owner, 2026-10-25: The two bars are the panel itself): what a
+   card shows runs to its edges and the card's corners clip it. */
+.lrcard { padding: 0; gap: 0.4vh; background: var(--ground); width: 8vh; }
+
+.pcard.now { padding: 0; }
+.pcard.now .live { height: 24vh; }
+.pcard.now .live canvas { inset: 0; height: 100%; }
+.pcard.timeline { padding: 0; gap: 0; }
+.pcard.timeline .band { padding: var(--lp, 2.6vh) var(--lp, 2.6vh) var(--row); }
+
+.pside { padding-bottom: var(--lp, 2.6vh); }
+.pside .hood { margin: var(--lp, 2.6vh) calc(-1 * var(--lp, 2.6vh)) 0; gap: 0; border-top: 1px solid rgb(255 255 255 / 0.08); }
+.pside .hood .nb { border-radius: 0; background: var(--band); padding: 1.6vh var(--lp, 2.6vh); }
+
+/* The woven ground behind the panel's cards: the owner's top pick, a still
+   picture (tools/weave.py) so it costs nothing per frame. */
+.panel { background: var(--ground) var(--panel-weave, var(--weave, url("img/weave.png"))) center / cover no-repeat; }   /* LABEL: panel-ground: its own, from Looks while it is open */
+.pside > .pcaption, .pside > .pscrub { flex: none; }   /* text rows never shrink into each other */
+.pside .hood { min-height: 10vh; height: auto; flex: none; }
+.pside .hood .nb { padding: var(--lp, 2.6vh); }
+.pside .hood .nb + .nb { border-left: 1px solid rgb(255 255 255 / 0.08); }
+.pside .part { aspect-ratio: 10 / 9; width: calc(100% + 2 * var(--lp, 2.6vh)); margin: calc(-1 * var(--lp, 2.6vh)) calc(-1 * var(--lp, 2.6vh)) 0; border-radius: 0; }   /* the cover runs to the card's top and sides */
+
+/* The sync check: a solid card over everything, a big flash bar above it. */
+.synccheck { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 75; pointer-events: none; }
+.synccard { background: var(--band); box-shadow: 0 1vh 4vh rgb(0 0 0 / 0.6); border-radius: var(--r-card); padding: var(--lp, 2.6vh) calc(var(--lp, 2.6vh) * 2); display: flex; flex-direction: column; align-items: center; gap: 1.6vh; min-width: 40vw; }
+.synctitle { font-size: var(--title2, 4vh); font-weight: 800; }
+.syncdelay { font-size: 7vh; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.synchelp { font-size: 2.2vh; color: var(--secondary); font-weight: 700; }
+.synckeys { display: flex; gap: 3vw; font-size: 2.6vh; font-weight: 800; }
+
+/* Shadows belong outside the clipped contents, so every side remains visible. */
+.cardshadow { position: relative; z-index: 0; border-radius: var(--r-card); display: flex; flex-direction: column; min-width: 0; }
+.cardshadow > .pcard { flex: 1; min-height: 0; will-change: transform; }
+.sideshadow, .levelshadow, .nowshadow, .factshadow { flex: none; }
+.lyricshadow { flex: 1; min-height: 0; }
+
+.panel.lyrics { align-items: stretch; }
+.lyricshadow > .lyricscard { height: auto; }
+.pside .hood { margin-bottom: calc(-1 * var(--lp, 2.6vh)); }
+
+.quickbtn.on.focus { color: var(--ground); }
+
+.cardshadow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); pointer-events: none; z-index: -1; will-change: transform; }
+
+/* THE COVER IS NEVER CUT (owner, 2026-10-28: Titles never cut the artwork): it is always the full square; the title takes what height is left and
+   shrinks its type to fit it (HeroTitle). It used to take what the title left, so a long title cropped it. */
+.pside .part { flex: none; height: auto; aspect-ratio: 1; }
+.panel.cover .pside { gap: 14px; }   /* tight, so the title keeps 100+ px under the square cover */
+.panel.cover .pside .hood { margin-top: 0; min-height: 0; }
+.panel.cover .pside .hood .nb { padding: 16px var(--lp, 2.6vh); }
+.pside .ptitle { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+
+/* Fixed 1920x1080 music-panel geometry, shared with homeui tv_visuals.py. */
+.panel.cover { padding: 64px 0 64px 76px; gap: 28px; }
+.panel.cover .sideshadow { width: 616px; }
+.panel.cover .pside { box-sizing: border-box; width: 616px; }
+.panel.cover .levelshadow, .panel.cover .lrcard { width: 88px; }
+.panel.cover .lrcard { height: 952px; }
+.panel.cover .paneltrack { display: flex; align-items: stretch; gap: 28px; width: max-content; height: 952px; flex: none; transition: transform 450ms var(--card-ease); will-change: transform; }
+.panel.lyrics .paneltrack { display: contents; }
+.panel.cover .nowshadow { width: 812px; height: 952px; flex: none; }
+/* Facts: one narrow column (owner, 2026-10-25: The facts card is thinner, one column). */
+.panel.cover .factshadow { width: 520px; height: 952px; flex: none; }
+/* LABEL: minicard: the big mini bar, in the analyser's old slot. */
+.panel.cover .ministack { width: 812px; height: 952px; flex: none; display: flex; flex-direction: column; gap: 28px; }
+.ministack::after { display: none; }
+.panel.cover .minipart { position: relative; width: 812px; height: 462px; border-radius: var(--corner); }
+.minipart::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 var(--mark-w) var(--accent); opacity: 0; transition: opacity 200ms ease; pointer-events: none; }
+.minipart.focus::after { opacity: 1; }
+/* LABEL: minicard: 812 px, so L/R (88) + the mini card + the analyser and two
+   28 px gaps are exactly the 1768 px view: all three show together and stay
+   centred when idle fades the cut cover (owner, 2026-11-09: All 3 cards show, and they recentre properly when idle). */
+.panel.cover .now .native-graphic { width: 812px; height: 952px; }   /* both set: width alone kept the 920 aspect and left a black band */
+.panel.cover .minicard { box-sizing: border-box; width: 812px; height: 462px; padding: 0; overflow: hidden; }
+.minicard .minian, .minicard canvas { display: block; width: 100%; height: 100%; }
+.panel.cover .minicard { position: relative; } .minicard .minigl { position: absolute; inset: 0; } .minicard .minian { position: relative; }   /* LABEL: gl-raster: the 2D canvas (flash, Hz) over the GPU one */
+/* LABEL: minicard: the L/R stereo difference scaled to the card (812/1768 by 462/952), no legend. */
+.minihist { position: relative; }
+.minihist .native-timeline-wrap { position: absolute; left: 0; top: 0; width: 1768px; height: 952px; transform: scale(0.4593, 0.4853); transform-origin: 0 0; }   /* 812/1768 wide, 462/952 tall: fills the card, no letterbox (owner, 2026-11-09) */
+.minihist .difflegend { display: none; }
+
+.panel.cover .now { position: relative; width: 812px; height: 952px; flex: none; gap: 0;   /* analyser and spectrogram touch (owner, 2026-10-25: There's an obvious gap to fix) */ }
+.panel.cover .facts { box-sizing: border-box; width: 520px; height: 952px; padding: var(--row); }
+.songcard::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 var(--mark-w) var(--accent); opacity: 0; transition: opacity 200ms ease; pointer-events: none; }
+.songcard.focus::after { opacity: 1; }
+.native-graphic { display: block; flex: none; image-rendering: pixelated; }
+.native-analyser { width: 920px; height: 260px; }
+.native-spectrogram { width: 920px; height: 664px; }
+.native-meters { width: 88px; height: 952px; }
+.pcard.stereo-timeline { padding: 0; overflow: hidden; background: #0b1a18; }
+.native-timeline-wrap { position: relative; width: 920px; height: 952px; flex: none; overflow: hidden; }
+.native-timeline-wrap { background: #0b1a18; }
+.timelinestrip { position: absolute; left: 0; top: 0; height: 952px; will-change: transform; }
+.timelinestrip img { position: absolute; top: 0; height: 952px; image-rendering: pixelated; }
+.timeline-label { position: absolute; left: 1.2vh; color: #d6dfdd; font: 700 1.7vh/1 ui-monospace, monospace; text-shadow: 0 1px 4px #000; }
+.timeline-label.left { top: 1.2vh; }
+.timeline-label.right { bottom: 1.2vh; }
+.timeline-playhead { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-1px); background: rgb(255 255 255 / 0.72); pointer-events: none; }
+
+/* Inside a card (OK on the song panel; Back comes out): only that card shows,
+   filling the panel with the same 64/76 px margins (owner, 2026-10-25: That card should be highlighted). */
+.panel.cover.inside { padding: 64px 76px; }
+.panel.cover.inside .songcard:not(.focus) { display: none; }
+.panel.cover.inside .songcard.focus::after { opacity: 0; background-color: var(--band); box-shadow: none; transition: opacity 150ms ease; }
+.panel.cover.inside .songcard.focus.hold::after { opacity: 1; }   /* held while the contents paint (the move's "hold") */   /* the only card: no ring; the card-colour cover fades off the contents (owner: it's supposed to fade the contents, not cut them) */
+.panel.cover.inside .songcard.focus, .panel.cover.inside .songcard.focus > .pcard { width: 1768px; height: 952px; box-sizing: border-box; }
+.panel.cover.inside .pcard.now, .panel.cover.inside .lrcard { justify-content: center; align-items: center; }
+/* The calm hero: the cover on the left with the card's margin all round,
+   title, artist and the bar to its right, no numbers. */
+.panel.cover.inside .pside { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 7vh; row-gap: 3vh; padding: var(--lp, 2.6vh); }
+.panel.cover.inside .pside .part { grid-row: 1 / -1; grid-column: 1; width: calc(952px - 2 * var(--lp, 2.6vh)); height: calc(952px - 2 * var(--lp, 2.6vh)); aspect-ratio: 1; flex: none; margin: 0; object-fit: cover; border-radius: calc(var(--radius, 1.6vh) * 0.6); }
+.panel.cover.inside .pside .ptitle { grid-column: 2; grid-row: 2; font-size: 7vh; line-height: 1.1; white-space: normal; flex: none; min-height: auto; }
+/* LABEL: hero-title-row: the side card's "flex: 1 1 0; min-height: 0" left the
+   title's grid row 0 px tall, so the bar sat on its third line (owner,
+   2026-11-08: fix this bug where bars overlap). */
+.panel.cover.inside .pside .pcaption { grid-column: 2; grid-row: 3; font-size: 3.6vh; white-space: normal; }
+.panel.cover.inside .pside .pcaption > span { display: flex; flex-direction: column; gap: 1vh; }
+.panel.cover.inside .pside .pcaption .psep { display: none; }
+.panel.cover.inside .pside .pcaption .palbum { font-weight: 500; opacity: 0.8; }
+.panel.cover.inside .pside .pscrub { grid-column: 2; grid-row: 4; margin-top: 3vh; }
+.panel.cover.inside .pside .ptimes, .panel.cover.inside .pside .hood { display: none; }
+/* The enter/leave move (Panel's lay/masking): the card fills with its own colour, the
+   others fade, the strip does not slide while the card morphs. */
+.panel.cover .songcard { transition: opacity 80ms ease; }
+.panel.cover.masking .songcard:not(.focus) { opacity: 0; }
+.panel.cover.masking .paneltrack { transition: none; }
+.panel.cover .songcard.focus::after { transition: opacity 80ms ease, background-color 80ms ease; }
+.panel.cover.masking .songcard.focus::after { background-color: var(--band); opacity: 1; box-shadow: none; }
+/* No ring while the card moves (owner, 2026-10-25: A clicked card loses its highlight); back in the strip it fades in after the move
+   instead of snapping on ("flashes highlight for a sec"). */
+.panel.cover:not(.masking):not(.inside) .songcard.focus::after { transition: opacity 250ms ease 60ms, background-color 80ms ease; }
+
+/* Frequency card: analyser and spectrogram touch (the spectrogram's rows fill
+   the rest of the card). Entered, the column is laid out 952 wide x 1768 tall
+   and turned 90 degrees counter-clockwise into the 1768 x 952 card: its
+   bottom (the analyser, "now") becomes the right edge. */
+.pcard.now { gap: 0; position: relative; flex-direction: column; }   /* upside down: the analyser at the bottom, the waterfall rising from it (owner, 2026-10-28) */
+.pcard.now .live-analyser.beamed { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pcard.now { background: #000; }   /* one black ground under analyser and waterfall: no step at the lip (owner, 2026-10-28: Continuous, right to the edge) */   /* its bars hang from the lip */
+.native-spectrogram { height: auto; }
+
+
+
+.whereline { left: var(--edge); right: auto; top: 17px; bottom: auto; padding: 6px 12px; }
+
+
+/* The card morph's stand-in (Panel): fixed to the screen, in the card's
+   colour; the ends carry the corners, the middle is flat (transform-origin
+   left so scaleX stretches it rightward from its left edge). */
+.morph { display: none; position: fixed; left: 0; right: 0; z-index: 6; pointer-events: none; }
+.morph > div { position: absolute; top: 0; bottom: 0; background: var(--band); will-change: transform; }
+.morph .mleft { border-radius: var(--r-card) 0 0 var(--r-card); }
+.morph .mright { border-radius: 0 var(--r-card) var(--r-card) 0; }
+.morph .mmid { transform-origin: 0 0; }
+/* The stand-in carries the card's shadow (owner, 2026-10-25: The shadow disappears during the transition), each piece clipped open only on its outer
+   sides so no seam shows where the pieces meet. */
+.morph > div { box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+.morph .mleft { clip-path: inset(-4vh 0 -4vh -4vh); }
+.morph .mright { clip-path: inset(-4vh -4vh -4vh 0); }
+.morph .mmid { clip-path: inset(-4vh 0); }
+.songcard.morphhide { visibility: hidden; }
+
+/* The looks menu (clapboard): top right like the quick menu; each ground row
+   wears a swatch of its own weave. */
+.appmenu.looksmenu { left: auto; right: var(--edge); width: 30vw; z-index: 71; }
+.looksmenu .menutitle { font-size: var(--subhead); font-weight: 800; padding: 0 1.6vw 1vh; }
+.lookswatch { width: 6vh; height: 4vh; flex: none; border-radius: calc(var(--r-card) * 0.4); background: var(--ground) center / 300% no-repeat; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+
+/* The remote's combo hint: a solid card low and centred, the keys typed big,
+   the combos they can finish beneath (typed part white, the rest dimmed). */
+.combo { position: fixed; z-index: 88; left: 50%; bottom: 12vh; transform: translateX(-50%); min-width: 32vw; padding: 2.4vh 2.6vw; border-radius: var(--corner); background: rgb(18 20 24); box-shadow: 0 1vh 4vh rgb(0 0 0 / 0.6); color: #fff; font: 600 2.6vh/1.4 system-ui, sans-serif; animation: fadein 150ms ease; pointer-events: none; }
+.combotyped { font-size: 6vh; font-weight: 800; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.comborow { display: flex; gap: 2vw; color: rgb(255 255 255 / 0.7); }
+.comborow.done { color: #fff; }
+.combokeys { color: rgb(255 255 255 / 0.35); font-variant-numeric: tabular-nums; letter-spacing: 0.15em; }
+.combokeys b { color: #fff; }
+/* The crawl fades the top debug corners out while it runs (owner, 2026-10-25: Crawl text fades out the top-bar debug items). */
+.whereline, .statusline.framecorner { transition: opacity 400ms ease; }
+
+/* The delay pop in the sync check, the volume's HUD with a centred scale:
+   the mark sits at the delay, -500 ms to +500 ms across the bar. */
+.delayhud .delaylabel { font-weight: 800; }
+.delaybar { position: relative; }
+.delaybar > div { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; }
+/* A highlighted tile under the cover card (Before/Next, Radio/Random). */
+.pside .hood .nb.focus { box-shadow: inset 0 0 0 var(--mark-w) var(--accent); }  /* its corners: measured (hlCorners) */
+
+.wwbar { height: 1.2vh; border-radius: 1vh; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+.wwbar > div { height: 100%; background: var(--accent); border-radius: inherit; transition: width 600ms ease; }
+
+/* Unknown time: a stripe slides across instead of a fill (indeterminate). */
+.wwbar.sliding > div { width: 30%; animation: wwslide 1.4s ease-in-out infinite; }
+@keyframes wwslide { from { transform: translateX(-110%); } to { transform: translateX(350%); } }
+.wwbar.small { width: 12vw; height: 0.8vh; }
+/* LABEL: stems-bar: the facts card's split progress, under the file path, gone at 100. */
+.stembar { flex: none; display: flex; flex-direction: column; gap: 0.8vh; margin: 1.2vh 0; font-size: 2vh; font-weight: 700; color: rgb(255 255 255 / 0.8); }
+/* The full-screen hint inside the wide card, bottom left on a solid pill. */
+.screenhint { position: absolute; left: 2.4vh; bottom: 2.4vh; z-index: 3; display: flex; align-items: center; gap: 1.2vh;
+  padding: 0.8vh 1.6vh 0.8vh 0.8vh; border-radius: 99vh; background: var(--band); box-shadow: 0 0 2vh rgb(0 0 0 / 0.6);
+  font-size: 2vh; font-weight: 700; }
+.screenhint { box-shadow: 0 0 2vh rgb(0 0 0 / 0.6), inset 0 0 0 var(--mark-w) var(--accent); transition: transform 120ms ease, background-color 120ms ease; }   /* ringed: it is what OK presses here */
+.screenhint.pressed { transform: scale(0.94); background: var(--accent); color: var(--ground); }
+.screenhint .spinner.small { width: 2.2vh; height: 2.2vh; margin-left: 0; }
+.screenhint .okkey { padding: 0.3vh 1vh; border-radius: 99vh; background: var(--accent); color: var(--ground); font-weight: 800; }
+
+/* The L/R card entered: the stereo timeline, centred in the full card. */
+.lrinside { width: 1768px; height: 952px; }
+.native-timeline-wrap.diff { width: 1768px; }
+.timelinestrip img { max-width: none; }
+/* Which colour is which side, top left on a solid pill. */
+.difflegend { position: absolute; left: 2.4vh; top: 2.4vh; display: flex; gap: 1.4vh; padding: 0.6vh 1.4vh; border-radius: 99vh; background: var(--band); font-size: 1.8vh; z-index: 2; }
+.difflegend .dl { color: #ff8a3d; } .difflegend .dc { color: #f5f5f5; } .difflegend .dr { color: #a78bfa; }
+
+/* The cards left of the cover (owner, 2026-10-25): the queue and the
+   actions, the cover card's width and height, rows in the actions list's style. */
+.leftcard { width: 100%; height: 100%; box-sizing: border-box; padding: var(--lp, 2.6vh); display: flex; flex-direction: column; gap: 1.6vh; overflow: hidden; }
+.leftcard .lchead { font-size: 3vh; font-weight: 800; flex: none; display: flex; align-items: baseline; }
+.leftcard .lcsrc { margin-left: auto; font-size: 1.8vh; font-weight: 600; color: var(--secondary); }
+.leftcard .lcnote { font-size: 2vh; opacity: 0.7; flex: none; }
+
+/* NOTHING FLAT ON THE GROUND (owner, 2026-10-26: Home: everything is a card, including sections): the header bar and every section head sit on a card. The
+   card is a ::before inside the element's own box, so heights (and the tour's
+   scroll maths on --hh and --sh) are unchanged. */
+.sectionhead { position: relative; isolation: isolate; }
+
+.sectionhead::before {
+  content: ""; position: absolute; z-index: -1; inset: 0.8vh 0;
+  background: var(--band); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--faint);
+}
+
+.sectionhead { display: inline-block; padding: 0 var(--lp); margin-left: var(--edge); }
+
+/* The facts card alone (OK): two columns, bigger type, the file on top
+   (owner, 2026-10-26: Full screen: two columns, bigger text; a solo card still looks good). */
+.panel.cover.inside .pcard.facts { padding: var(--lp, 2.6vh) calc(var(--lp, 2.6vh) * 2); display: flex; flex-direction: column; gap: 3vh; }
+.panel.cover.inside .facts .fpath { font-size: 3.4vh; line-height: 1.4; min-height: 1.4em; }
+.panel.cover.inside .facts .factgrid { grid-template-columns: 1fr 1fr; column-gap: 8vh; row-gap: 1.2vh; align-content: start; }
+.panel.cover.inside .facts .fact { font-size: 3vh; line-height: 1.3; }
+
+/* Idle (5 s without the remote): debug pills and half-clipped cards fade out
+   (two steps, below); a key brings them back the reverse way. */
+.idle .screenhint, .idle .difflegend, .idle .statusline, .idle .whereline, .offidle { opacity: 0; transition: opacity 500ms ease; }
+/* ...and the selection outline with them (owner, 2026-10-26: Fade out the selection outline too). */
+.idle .panel.cover:not(.inside):not(.masking) .songcard.focus::after, .idle .row.focus::after, .idle .minibar.focus::after { opacity: 0; transition: opacity 500ms ease; }
+.idle .pside .hood .nb.focus { box-shadow: none; transition: box-shadow 500ms ease; }
+
+/* EVERY HOME COLUMN IS A CARD, like the song panel's (owner, 2026-10-26: Each row is a card, the same size as music cards): band colour, card corners,
+   one --lp padding, the panel's 2vh shadow. --row-h gives back the padding
+   so a section still ends with the next head on the mini bar. */
+.column:not(.plain) { box-sizing: border-box; padding: var(--lp); background: var(--band); border-radius: var(--r-card); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+.railview { padding-block: 2vh; margin-block: -2vh; }   /* room for the shadow inside the clip */
+
+/* The Home key's app menu pops over the centre; the Menu key's cards (quick
+   menu, actions list) open at the LEFT (owner, 2026-10-26: Home menu pops over the centre; the menu-button menu is on the left). */
+.appmenu.picker { top: 50%; left: 50%; transform: translate(-50%, -50%); transform-origin: center; animation: pickerin 160ms ease; }
+@keyframes pickerin { from { opacity: 0; transform: translate(-50%, -50%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.appmenu.quickmenu { right: auto; left: var(--edge); transform-origin: top left; }
+.actscreen { justify-content: flex-start; }
+.column:not(.plain) .glyph { display: none; }   /* no column glyph behind the card's rows (owner, 2026-10-26: Remove the icon background from cards) */
+
+/* HOME = THE SONG PANEL'S GEOMETRY (owner, 2026-10-26: Consistent card heights and edge padding; music panels are the reference.; "live and continue sections need their
+   own cards"). Every stop is one screen: a 64 px band on top (the section's
+   name, or the app header on the first stop), cards 952 px tall, a 64 px band
+   at the bottom (the mini bar, slim). Sides 64 px, 28 px between cards. */
+:root { --he: calc(100vh * 64 / 1080); --card-h: calc(100vh * 952 / 1080); --cgap: calc(100vh * 28 / 1080);
+  --gut: calc(var(--he) + (var(--peek) + var(--cgap)) / 2); }   /* where Home's two centred cards begin (rail-centre), 155 px */
+.viewport:not(.searching) {
+  --row-h: calc((var(--card-h) - 2 * var(--lp) - var(--rh) - 5 * var(--item)) / 5);
+}
+.viewport:not(.searching) .page { padding: 0; position: relative; }
+
+.viewport:not(.searching) .section { height: 100vh; box-sizing: border-box; padding-top: var(--he); position: relative; }
+.viewport:not(.searching) .sectionhead { position: absolute; top: 0; left: 0; margin: 0 0 0 var(--he); height: var(--he); line-height: var(--he); font-size: 3vh; }
+
+.viewport:not(.searching) .railview { padding: 2vh var(--he); margin: -2vh 0; }
+.viewport:not(.searching) .rail { gap: var(--cgap); }
+/* The rail fades out at the screen edges (owner, 2026-11-19: Fade them away properly on home); no squeeze
+   (owner, 2026-11-22: Remove all squeezes) */
+.viewport:not(.searching):not(.listing) .railview {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gut), #000 calc(100% - var(--gut)), transparent); }
+.viewport:not(.searching) .column { height: var(--card-h); width: calc((100vw - 2 * var(--he) - var(--peek) - 2 * var(--cgap)) / 2); }
+.minibar { --bar: calc(var(--he) * 0.7); left: var(--he); right: var(--he); bottom: calc(var(--he) * 0.15); font-size: 2vh; padding-right: var(--he); }
+.minibar .mini-caption { display: none; }
+.minibar .mbtn { padding: 0.4vh; }
+.viewport:not(.searching) .sectionhead { display: none; }
+/* The mini bar between the debug pills, the whole band when they fade (idle),
+   moving like the song panel's cards (450 ms, same curve). */
+.minibar { padding-right: calc(var(--he) * 0.5); left: var(--mbl, var(--gut)); right: var(--mbr, var(--gut)); transition: left 450ms cubic-bezier(.2,.7,.2,1), right 450ms cubic-bezier(.2,.7,.2,1); }
+.idle .minibar { left: var(--gut); right: var(--gut); }   /* LABEL: island-match: as wide as the centred cards (owner, 2026-11-19: The bottom card's width matches the centred cards) */
+.minibar .mini-text { flex: 0 1 28%; }
+.miniprog { flex: 1; height: 0.8vh; border-radius: 0.4vh; background: var(--ground); overflow: hidden; }
+.miniprog > div { height: 100%; background: var(--accent); transform-origin: left; will-change: transform; }   /* MiniBar animates its scaleX */
+.miniprog.live > div { background: #ff4d4d; }   /* a live stream: full, the Live card's red */
+
+/* Debug pills wear the mini bar's pill (owner, 2026-10-26: Debug pills share the mini bar pill's height and style): 70% of
+   the 64 px band, centred in it, at the cards' 64 px side edge. */
+.statusline, .whereline {
+  box-sizing: border-box; height: calc(var(--he) * 0.7); bottom: calc(var(--he) * 0.15); right: var(--he);
+  padding: 0 calc(var(--he) * 0.2); border-radius: calc(var(--he) * 0.35);
+  background: rgb(11 26 24 / 0.94); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  font-size: 2vh; line-height: 1;
+}
+.statusline.framecorner, .whereline { top: calc(var(--he) * 0.15); bottom: auto; }
+.statusline.peerline, .whereline { left: var(--he); right: auto; }
+/* PIXEL PERFECT (owner, 2026-10-26: Fixed size, matching the TV's pixel grid; bars with no gaps): 24 bars of 8 px, 40 px tall,
+   one canvas pixel per screen pixel; MiniAnalyser snaps it to whole pixels. */
+.minian { flex: none; width: 192px; height: 40px; align-self: center; }
+
+/* The title is never cut (owner, 2026-10-26: Don't clip text; shrink the progress bar instead). */
+/* LABEL: mini-glide (owner, 2026-11-08: The bar overflows (bug)): the
+   progress bar still gives way first (down to its 4vw); past that the title
+   shrinks and glides (Glide), never running under the debug pills. */
+.minibar .mini-text { flex: 0 1 auto; min-width: 0; max-width: none; }
+.minibar .mini-title { text-overflow: clip; }
+.miniprog { min-width: 4vw; }
+.miniprog { height: 1.4vh; border-radius: 0.7vh; }
+.mininext { display: none; flex: 0 1 auto; max-width: 24%; align-items: center; gap: 0.4vw; color: var(--secondary); white-space: nowrap; overflow: hidden; }
+.mininext span { overflow: hidden; text-overflow: ellipsis; }
+.idle .mininext, .minibar.full .mininext { display: flex; }
+
+/* An "All" list is ONE card, solo (owner, 2026-10-26): the song panel's solo
+   card size (64 px from every edge), its name and count as the head, then the
+   rows four to a column, paged sideways inside the card. */
+.viewport.listing .page { padding: 0; }
+.viewport.listing .listcard {
+  position: relative; box-sizing: border-box; margin: var(--he); height: var(--card-h);
+  background: var(--band); border-radius: var(--r-card); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8);
+  overflow: hidden; transform-origin: 0 0;
+}
+.viewport.listing .listinner { height: 100%; display: flex; flex-direction: column; }
+.viewport.listing .listhead { padding: var(--lp) var(--lp) 0; display: flex; align-items: baseline; gap: 1.2vw; flex: none; }
+.viewport.listing .listtitle { font-size: var(--title2); }
+.viewport.listing .section { padding: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.viewport.listing .sectionhead { display: none; }
+.viewport.listing .railview { padding: var(--lp); margin: 0; flex: 1; min-height: 0; }
+.viewport.listing .rail { gap: var(--cgap); height: 100%; }
+.viewport.listing {
+  --lh: calc(var(--title2) * 1.1 + var(--lp));
+  --row-h: calc((var(--card-h) - var(--lh) - 2 * var(--lp) - 3 * var(--item)) / 4);
+}
+.viewport.listing .listcrumb { display: inline-flex; align-items: center; gap: 0.4vw; font-size: var(--subhead); color: var(--secondary); white-space: nowrap; }
+.viewport.listing .page { transform: none !important; }
+.viewport.listing .section .railview { transition: none; }
+.ghostcard { position: fixed; z-index: 40; pointer-events: none; }
+.ghostcard > div { position: absolute; background: var(--band); transform-origin: 0 0; will-change: transform; }
+.ghostcard .gsh { position: absolute; background: var(--band); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+.page.nomove { transition: none !important; }
+/* LABEL: panel-out: tour.jump lands a section with no fade, under the panel. */
+.page [data-tour].nofade, .page [data-tour].nofade * { transition: none !important; }
+html.growing .viewport.listing .listcard { opacity: 0; }
+.viewport.listing .listcard { transition: none; }   /* shows at once under the landed stand-in (no stacked shadows) */
+/* All lists: five rows a column at the home card's row height (the head takes
+   a rail head's room), so the pictures are the same size as on Home. */
+.viewport.listing { --row-h: calc((var(--card-h) - 2 * var(--lp) - var(--rh) - 5 * var(--item)) / 5); }
+.viewport.listing .listhead { height: var(--rh); padding: var(--lp) var(--lp) 0; align-items: center; }
+.viewport.listing .listtitle { font-size: var(--subhead); }
+.viewport.listing .listhead .rcaption { font-size: var(--caption); }
+.viewport.listing .railview { padding-top: var(--item); }
+.viewport.homeshot { position: fixed; height: auto; inset: 0; z-index: 30; pointer-events: none; }
+/* Built rows fade in together; the head's spinner shows until then. */
+.viewport.listing .listinner .section { transition: opacity 300ms ease; }
+.viewport.listing .listinner.pending .section { opacity: 0; }
+.listspin { width: 2.2vh; height: 2.2vh; align-self: center; }
+/* Back to Home: the rail lands on its column at once, so the shrinking card
+   aims at where the home card really is (a sliding rail made it janky). */
+.page.nomove .rail { transition: none !important; }
+
+/* Home cards: the rows run to the card's edges and sit flush, no gaps, like
+   the music hero (owner, 2026-10-26: Rows stretch to the card edges; artwork colour divides the rows). The card's padding stays
+   only round its head; the card's clip rounds the bottom row's corners. */
+.viewport:not(.searching):not(.listing) {
+  --row-h: calc((var(--card-h) - var(--lp) - var(--rh) - var(--item)) / 5);
+}
+.viewport:not(.searching):not(.listing) .column:not(.plain) { padding-bottom: 0; overflow: hidden; }
+.viewport:not(.searching):not(.listing) .column:not(.plain) .rows { margin: 0 calc(-1 * var(--lp)); gap: 0; }
+.viewport:not(.searching):not(.listing) .column:not(.plain) .row,
+.viewport:not(.searching):not(.listing) .column:not(.plain) .row .thumb { border-radius: 0; }
+/* The All list's columns stack their rows the same way: flush, square. */
+.viewport.listing { --row-h: calc((var(--card-h) - var(--lp) - var(--rh) - var(--item)) / 5); }   /* the home card row height */
+.viewport.listing .rows { gap: 0; border-radius: var(--r-row); overflow: hidden; }
+.viewport.listing .row, .viewport.listing .row .thumb { border-radius: 0; }
+/* Search columns too: one look everywhere (owner, 2026-10-26: All and search look the same). */
+.viewport.searching:not(.listing) .rows { gap: 0; border-radius: var(--r-row); overflow: hidden; }
+.viewport.searching:not(.listing) .row, .viewport.searching:not(.listing) .row .thumb { border-radius: 0; }
+/* Idle cards fade in two steps: contents, then the card; on a key, the card,
+   then its contents (owner, 2026-10-26: Content fades first, then the card; reverse for show). */
+.idle .offidle { transition: opacity 250ms ease 250ms; }
+.cardshadow.offidle > .pcard > * { opacity: 0; transition: opacity 250ms ease; }
+html.waking .cardshadow.cardshadow.cardshadow { transition: opacity 250ms ease; }
+html.waking .cardshadow > .pcard.pcard.pcard > * { transition: opacity 250ms ease 250ms; }
+/* All: the columns touch each other and the card's sides and bottom, so the
+   rows run edge to edge (owner, 2026-10-26: In All, rows stretch to the card edges and between columns). */
+.viewport.listing .listcard, .viewport.listing .listinner { overflow: hidden; }
+.viewport.listing .railview { padding: var(--item) 0 0; }
+.viewport.listing .rail { gap: 0; }
+.viewport.listing .column { width: 100%; }   /* LABEL: list-scroll: one list, the card's full width */
+.viewport.listing .rows { border-radius: 0; }
+
+/* SEARCH: the bar in the header row (search-bar), then one Home card per
+   result kind side by side (search-kinds, below). It used the All list's
+   ListCard until 2026-11-09 (owner: fix requests so they look as polished as the home screen). */
+.viewport.searchcards .page { padding: 0; position: relative; }
+/* LABEL: search-bar: the bar lives in the top header row, where the debug
+   status pills sit; they hide while search is open (owner, 2026-11-09: Search bar at the top; header debug items hide while it's shown). The kind cards then sit exactly where Home's cards do. */
+.viewport.searchcards .fieldsec { position: absolute; z-index: 1; top: 0.6vh; left: var(--he); width: calc(100vw - 2 * var(--he)); height: var(--barh); padding: 0; box-sizing: border-box; display: flex; align-items: center; }
+body:has(.viewport.searchcards) .statusline.framecorner, body:has(.viewport.searchcards) .whereline { visibility: hidden; }
+/* LABEL: search-bar: a proper bar, a card's colour and shadow, the head
+   grown to hold it (owner, 2026-11-09: A bigger, better-looking search bar). */
+.viewport.searchcards { --barh: calc(var(--he) - 1.2vh); }   /* the header row, less a little air */
+.viewport.searchcards .searchfield {
+  flex: 1; margin: 0; height: 100%; padding: 0 2.4vh; gap: 1.4vh;
+  border-radius: 3vh; font-size: 2.8vh; background: var(--band); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8);
+}
+.viewport.searchcards .searchfield .sficon { width: 2.8vh; height: 2.8vh; color: var(--accent); }
+/* LABEL: search-drop: the completions under the field, a solid card over the results. */
+.fieldsec { overflow: visible; }
+.sfdrop {
+  position: absolute; z-index: 5; top: calc(100% + 1vh); left: 0; width: 46vw;   /* a dropdown, not a wall over the results */
+  background: var(--band); border-radius: var(--r-card); box-shadow: 0 1vh 4vh rgb(0 0 0 / 0.9);
+  overflow: hidden; display: none;
+}
+.fieldsec:has(.searchfield.focus, .sfopt.focus) .sfdrop, body.drophold .sfdrop { display: block; }
+.sfopt { display: flex; align-items: center; gap: 1.6vh; height: 5.4vh; padding: 0 2.6vh; font-size: 2.8vh; white-space: pre; }
+.sfopt .icon { width: 2.6vh; height: 2.6vh; flex: none; }
+.sfopt { color: #fff; font-weight: 700; }
+.sfopt .icon { color: var(--secondary); }
+.sfoq { color: #ffd34d; }
+/* The highlight is teca's one mark everywhere: the teal inset ring (rows,
+   tiles, the bar), never a fill. */
+.sfopt.focus { box-shadow: inset 0 0 0 var(--mark-w) var(--accent); }
+.sfopt:first-child { border-radius: var(--r-card) var(--r-card) 0 0; }   /* the ring follows the dropdown's corners */
+.sfopt:last-child { border-radius: 0 0 var(--r-card) var(--r-card); }
+.sfopt:only-child { border-radius: var(--r-card); }
+.viewport.searchcards .searchfield.focus { box-shadow: inset 0 0 0 var(--mark-w) var(--accent), 0 0 2vh rgb(0 0 0 / 0.8); }
+/* LABEL: search-kinds: one Home card per kind (Music, Albums, Videos...),
+   side by side under the bar, Home's width (two and the next peeking), Home's
+   head and row size; a card holds every row of its kind and scrolls inside
+   itself (main.jsx kindScroll), fading at the bottom while more wait below.
+   The cards start below the bar, never under it. */
+.viewport.searchcards { --kind-h: var(--card-h);
+  --row-h: calc((var(--kind-h) - var(--lp) - var(--rh) - var(--item)) / 5); }   /* Home's card and row */
+.viewport.searchcards .page .section.searchkinds { height: 100vh; padding: var(--he) var(--he) 0; }
+/* Home's card head exactly (the band above the rows, 3.2vh, icon and title
+   centred in it): search-kinds. */
+.viewport.searchcards .searchkinds .column.kind { padding-top: 0; gap: 0; }
+.searchkinds .kind > .railhead { height: calc(var(--lp) + var(--rh) + var(--item)); flex: none; box-sizing: border-box; font-size: 3.2vh; gap: 1.4vh; }
+.searchkinds .kind > .railhead .rcaption { font-size: 2.8vh; font-weight: 700; color: var(--secondary); }
+.viewport.searchcards .searchkinds .railview { padding: 0; margin: 0; overflow: visible; }
+.searchkinds .rail { gap: var(--cgap); align-items: flex-start; }
+.viewport.searchcards .searchkinds .column.kind {
+  width: calc((100vw - 2 * var(--he) - var(--peek) - 2 * var(--cgap)) / 2);
+  height: var(--kind-h); padding-bottom: 0; overflow: hidden; display: flex; flex-direction: column;
+}
+/* The list fills exactly what is under the head: Home's max-height counts the gaps between rows, which search's flat
+   rows do not have, so the box was 4 gaps (59 px) taller than its card and the focused last row was cut (owner,
+   2026-11-26: why is this cut?). keepInView measures the box, so the box must be the visible part. */
+.viewport.searchcards .searchkinds .column.kind > .rows.fadelist { flex: 1 1 auto; min-height: 0; max-height: none; }
+.searchkinds .cardspin { height: calc(4 * var(--row-h)); }
+.searchkinds .kindempty { padding: 2vh var(--lp); font-size: 2.8vh; color: var(--secondary); }
+/* A "to get" card while it fetches: one turning spinner in its middle. */
+.cardspin { flex: 1; display: grid; place-items: center; }
+.cardspin .spinner { width: 8vh; height: 8vh; }
+/* The highlight's corners: the card's rounding where the item meets a rounded
+   card corner (measured in focus(), hlCorners), else the item's own. Not
+   tied to .focus: the measured corners stay while the highlight fades out
+   (owner, 2026-10-26: Fading forgets the rounded corners (bug)). */
+.row::after { border-radius: var(--hl-r, inherit); }
+
+/* The toast (nas-tv /notify and the deploy gate): a solid card, top centre,
+   over every screen; its bottom line runs out over its seconds. */
+.toast {
+  position: fixed; z-index: 90; top: var(--he); left: 50%; transform: translateX(-50%);
+  min-width: 30vw; max-width: 70vw; box-sizing: border-box; overflow: hidden;
+  background: var(--band); border-radius: var(--r-card); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8);
+  animation: toastin 200ms ease both; pointer-events: none;
+}
+@keyframes toastin { from { opacity: 0; transform: translate(-50%, -1vh); } to { opacity: 1; transform: translateX(-50%); } }
+.toastrow { display: flex; align-items: center; gap: 1.6vh; padding: 2vh 2.4vh; font-size: 2.8vh; font-weight: 700; }
+.toastrow .icon { width: 3.4vh; height: 3.4vh; flex: none; }
+.toast.warn .toastrow .icon { color: #ffc95a; }
+.toasttext { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toastbtn { flex: none; padding: 0.8vh 2vh; border-radius: 999px; background: var(--faint); }
+.toastbtn.focus { background: var(--accent); color: var(--ground); animation: toastarm 0s step-end; animation-duration: var(--arm, 0s); }
+/* Grey while OK cannot press it yet (nas-tv ARM_SECS), then teal at once. */
+@keyframes toastarm { from { background: rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.6); } }
+.toastclock { height: 0.5vh; background: var(--accent); transform-origin: left; animation: toastclock linear forwards; }
+.toast.warn .toastclock { background: #ffc95a; }
+@keyframes toastclock { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* The queue and action cards: rows run to the card's sides, touching, a
+   hairline between them (no artwork band to tell them apart), the queue's
+   art square at the left edge like a home row (owner, 2026-10-26). */
+.leftcard .actrows { margin: 0 calc(-1 * var(--lp, 2.6vh)); gap: 0; }
+.leftcard .actrow { border-radius: 0; background: var(--faint); }
+.leftcard .actrow + .actrow { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.leftcard .actrow { padding: 1.6vh var(--lp, 2.6vh); }
+/* Highlights that are the element's own box-shadow take the measured corners
+   too (hlCorners, run for every element that gains .focus). */
+.actrow[style*='--hl-r'], .pside .hood .nb[style*='--hl-r'] { border-radius: var(--hl-r); }
+/* Home card heads: the head owns the whole band above the rows (the card's
+   top padding, the line and the gap below it) and centres its icon, title
+   and button in it, a size up from the old rail head (owner, 2026-10-26: Centre items vertically; bigger icons, text and buttons). Same total height, so rows keep
+   their size. */
+.viewport:not(.searching):not(.listing) .column:not(.plain) { padding-top: 0; gap: 0; }
+.viewport:not(.searching):not(.listing) .column:not(.plain) > .railhead {
+  height: calc(var(--lp) + var(--rh) + var(--item)); flex: none; box-sizing: border-box;
+  font-size: 3.2vh; gap: 1.4vh;
+}
+.viewport:not(.searching):not(.listing) .railhead .showall { font-size: 2.8vh; }
+/* The All card's head is the home card's head, grown: the same band (the
+   card's top padding, the line, the gap), icon, title size and weight. */
+.viewport.listing .listhead { height: calc(var(--lp) + var(--rh) + var(--item)); margin-bottom: calc(-1 * var(--item)); padding: 0 var(--lp); box-sizing: border-box; gap: 1.4vh; font-size: 3.2vh; }   /* the list's own gap below sits inside the band, so rows start where home's do */
+.viewport.listing .listtitle { font-size: 3.2vh; font-weight: 700; line-height: normal; }
+.viewport.listing .listhead .rcaption { font-size: 2.8vh; margin-left: auto; }
+.listicon { display: inline-flex; }
+/* All pressed mid-scroll: a ring on the button fills over the scroll's time
+   left (--wait, measured), then the card grows. */
+.showall { position: relative; }
+.waitring { position: absolute; right: calc(100% + 0.3em); top: 50%; translate: 0 -50%; display: inline-flex; width: 1em; height: 1em; color: var(--accent); }   /* beside the button: nothing shifts */
+.waitring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.waitring circle { fill: none; stroke: currentColor; stroke-width: 4; stroke-dasharray: 100; stroke-dashoffset: 100; animation: waitring var(--wait) linear forwards; }
+@keyframes waitring { to { stroke-dashoffset: 0; } }
+
+.actsheet .glance { flex: none; }
+.actrows { overflow-y: auto; scrollbar-width: none; }
+/* The lyrics card left of the cover: the lines at a card's size, the lit one
+   a third of the way down; entered (OK) it widens like any card. */
+.lyricleft .plyrics { height: auto; min-height: 0; animation: none; }
+.lyricleft .pline { font-size: 3.4vh; }
+.lyricleft .pnone { font-size: 2.6vh; }
+.lyricleft .pnone .icon { width: 10vh; height: 10vh; }
+
+/* LivePlayer: the live stream, full screen above home and the panel, under the
+   volume pill (80), combo (88) and toasts (90). Hidden = Home over it. */
+.liveplayer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 70; background: #000; object-fit: contain; }
+.liveplayer.hidden { visibility: hidden; }
+/* LABEL: live-bars: the laptop channel's card, full screen in the house card style; his lines white, ideas teal and dimmer */
+.barspanel { position: fixed; inset: 0; z-index: 70; background: var(--ground); display: flex; padding: 5vh var(--edge); }
+.barspanel.hidden { visibility: hidden; }
+.barscard { flex: 1; display: flex; flex-direction: column; gap: var(--lp, 2.6vh); padding: var(--lp, 2.6vh); background: var(--band);
+  border: 1px solid var(--faint); border-radius: var(--r-card); overflow: hidden; }
+.barstitle { font-size: var(--title2); font-weight: 700; }
+.barsmeter { display: block; width: 36vw; height: 4.8vh; margin-top: var(--item); color: var(--accent); }   /* LABEL: live-bars-meter */
+.barssub, .barsempty { font-size: var(--caption); color: var(--secondary); }
+.barslist { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2vh; overflow: hidden; }
+.barsrow { font-size: var(--callout); font-weight: 600; line-height: 1.3; }
+.barsrow.line { font-size: calc(var(--rtitle) * 0.8); }
+.barsrow.idea { color: var(--accent); opacity: 0.7; font-weight: 500; font-size: var(--rtitle); border-top: 1px solid var(--faint); padding-top: var(--lp, 2.6vh); }
+.barstag { font-size: var(--caption); text-transform: uppercase; letter-spacing: 0.1em; margin-right: 1.2vw; }
+/* LABEL: live-deinterlace: the two fields drawn one after the other, over the
+   video, only while the channel measures as interlaced (src/deinterlace.js). */
+.livefields { z-index: 71; background: transparent; pointer-events: none; display: none; }
+.livefields.on { display: block; background: #000; }
+
+/* Audio setup occupies the next screen below the full-height sound strip. */
+.panel.cover .panellevels { position: relative; width: max-content; height: 952px; flex: none; transition: transform 450ms var(--card-ease); will-change: transform; }
+.panel.cover .panellevels.lower { transform: translateY(-1080px); }
+
+.panel.cover .audio-placeholder { width: 616px; height: 952px; }
+.audio-placeholder.focus::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 var(--mark-w) var(--accent); }
+
+.panel.lyrics .panellevels { display: contents; }
+
+.panel.cover .audio-placeholder { width: 848px; height: 952px; }
+.speaker-card { height: 100%; padding: 0; overflow: hidden; gap: 0; }
+.speaker-card header { height: 76px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; flex: none; }
+.speaker-card header strong { font-size: 38px; color: var(--accent); }
+.speaker-card.sub header strong { color: #dfb45d; }
+.speaker-card header span { font-size: 22px; color: var(--secondary); }
+.speaker-pixels { width: 848px; height: 320px; display: block; flex: none; background: #070d0e; }
+.speaker-controls { padding: 18px 28px 24px; display: flex; flex-direction: column; gap: 6px; }
+.speaker-control { height: 52px; padding: 4px 14px; border-radius: 9px; background: var(--ground); box-sizing: border-box; cursor: pointer; }
+.speaker-control label { display: flex; justify-content: space-between; font-size: 21px; line-height: 25px; pointer-events: none; }
+.speaker-control strong { color: var(--accent); font-weight: 700; }
+.speaker-control input { display: block; width: 100%; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.speaker-control.focus, .speaker-toggle.focus { background: var(--accent); color: var(--ground); }
+.speaker-control.focus strong, .speaker-toggle.focus strong { color: var(--ground); }
+.speaker-control.focus input { accent-color: var(--ground); }
+.speaker-toggle { height: 46px; border: 0; border-radius: 9px; background: var(--ground); color: var(--secondary); padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font: inherit; font-size: 21px; cursor: pointer; }
+.speaker-toggle strong { color: var(--accent); }
+.speaker-toggle.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.speaker-eq-title { font-size: 23px; font-weight: 700; line-height: 30px; }
+.speaker-error { height: 24px; font-size: 20px; color: #f08080; }
+
+.balanced-title .tlines { transform-origin: left center; }
+.balanced-title .tlines > span { display: block; white-space: nowrap; }
+.speaker-card.sub .speaker-control { height: 42px; padding-top: 2px; padding-bottom: 2px; }
+.speaker-card.sub .speaker-control label { line-height: 22px; }
+.speaker-card.sub .speaker-control input { height: 12px; }
+
+.speaker-device-stack { width: 848px; display: flex; flex-direction: column; gap: 28px; }
+.panel.cover .speaker-device-stack .audio-placeholder { height: 292px; }
+.panel.cover .speaker-device-stack .audio-placeholder:last-child { height: 632px; }
+.speaker-device-stack .speaker-card header { height: 56px; }
+.speaker-device-stack .speaker-controls { padding: 8px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.speaker-device-stack .speaker-card.sub .speaker-controls { display: flex; }
+.speaker-device-stack .speaker-control, .speaker-device-stack .speaker-toggle { background: transparent; border-radius: 0; padding-left: 0; padding-right: 0; }
+.speaker-device-stack .audio-choice.focus { background: transparent; color: var(--accent); outline: 2px solid var(--accent); outline-offset: 3px; }
+.speaker-device-stack .audio-choice.focus strong { color: var(--accent); }
+.speaker-device-stack .speaker-eq-title { height: 30px; flex: none; }
+.speaker-graph-card { width: 848px; height: 952px; }
+.speaker-graph { padding: 0; height: 952px; overflow: hidden; position: relative; gap: 0; }
+.speaker-graph header { height: 64px; display: flex; gap: 36px; align-items: center; padding: 0 28px; font-size: 28px; }
+.speaker-graph .speaker-pixels { width: 848px; height: 888px; }
+.speaker-response { position: absolute; left: 0; top: 64px; width: 848px; height: 320px; pointer-events: none; }
+
+.speaker-graph-card { width: 1768px; }
+.speaker-graph .speaker-pixels { width: 1768px; }
+.speaker-response { width: 1768px; pointer-events: none; }
+.eq-handle { pointer-events: all; cursor: grab; fill: #ffd23f; stroke: #fff; stroke-width: 2; touch-action: none; }
+.cutoff-handle { fill: #29b8a8; }
+.speaker-device-stack { position: absolute; z-index: 3; top: 410px; left: 28px; width: 1712px; pointer-events: none; }
+.panel.cover .speaker-device-stack .audio-placeholder, .panel.cover .speaker-device-stack .audio-placeholder:last-child { width: 1712px; height: 500px; box-shadow: none; background: transparent; }
+.speaker-device-stack .speaker-card { background: transparent; }
+.speaker-device-stack .speaker-card header { display: none; }
+.speaker-device-stack .speaker-controls, .speaker-device-stack .speaker-card.sub .speaker-controls { display: grid; grid-template-columns: repeat(3,1fr); padding: 0; gap: 24px; pointer-events: all; }
+.speaker-device-stack .speaker-eq-title { grid-column: 1 / -1; }
+.speaker-device-stack .audio-choice { background: rgb(3 10 12 / .85); padding: 8px 14px; height: 64px; }
+.speaker-graph header button { background: none; border: 0; color: var(--secondary); font: inherit; cursor: pointer; }
+.speaker-graph header button.on { color: var(--accent); box-shadow: inset 0 -3px var(--accent); }
+
+.device-photo { width: 48px; height: 48px; object-fit: cover; clip-path: circle(50%); margin-right: 12px; vertical-align: middle; }
+
+/* Controls belong to the graph; focus uses an underline without a box. */
+.speaker-device-stack .audio-choice, .speaker-device-stack .audio-choice.focus { background: transparent; border-radius: 0; outline: none; }
+.speaker-device-stack .audio-choice.focus { box-shadow: inset 0 -2px var(--accent); }
+.speaker-device-stack .audio-placeholder.focus::after { display: none; }
+.speaker-device-stack .speaker-controls { grid-auto-rows: 64px; }
+.speaker-device-stack .speaker-eq-title { align-self: center; }
+
+.obtn.queued { color: var(--accent); }   /* queued from search: downloads now, plays in its turn */
+
+/* THE LIGHTS CARD (owner, 2026-11-01): one tile per LIFX bulb, mirroring it
+   live (LightTiles); the strip's last card. */
+.panel.cover .lightsshadow { width: 952px; height: 952px; flex: none; }
+.lightscard { display: flex; flex-direction: column; gap: var(--lp); box-sizing: border-box; height: 100%; }
+.lighthead { display: flex; justify-content: space-between; font-size: 3vh; font-weight: 700; }
+.lightscene { opacity: 0.6; }
+.lighttiles { flex: 1; min-height: 0; width: 100%; display: block; }
+.lightsoff { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; opacity: 0.6; font-size: 2.6vh; padding: 0 4vh; }
+/* Expanded: the whole screen, no margins, solid ground (never see-through). */
+.lightsfull { position: fixed; inset: 0; z-index: 30; background: var(--ground); will-change: clip-path; }
+.lightsfull .lighttiles { width: 100vw; height: 100vh; }
+
+/* AUTOCOMPLETE in the search field (owner, 2026-11-01): the ghost continues
+   the words in a faded tone, right after the caret; the alternatives sit
+   further along, dimmer and smaller. Solid colours, never see-through. */
+
+/* The side menu in columns (owner, 2026-11-01): the sheet widens to hold them
+   side by side; each column scrolls on its own. */
+.actsheet:has(.actcols) { width: auto; max-width: 94vw; }
+.actrows.actcols { flex-direction: row; align-items: flex-start; gap: 2vw; }
+.actcol { display: flex; flex-direction: column; gap: 1.6vh; width: 24vw; flex: none; max-height: 80vh; }
+.actcolrows { display: flex; flex-direction: column; gap: 1vh; overflow: hidden; position: relative; }
+.actrow.gap { margin-top: 2.4vh; }
+.actfoot { font-size: var(--subhead); opacity: 0.55; font-weight: 700; padding: 0.2vh 1.2vw 0; }   /* the column's label, at its foot */
+.actrow .actok { font-size: 0.7em; opacity: 0.5; font-weight: 700; }
+.actrow.editing { background: var(--accent); color: var(--ground); }   /* inside: Left/Right turn it */
+.actrows:not(.actcols) .actcol, .actrows:not(.actcols) .actcolrows { display: contents; gap: inherit; }
+/* LABEL: act-scroll: one list keeps its inner box, so the lazy scroll can slide it
+   (display: contents on it left Add to playlist unable to move). */
+.actrows:not(.actcols) .actinner { flex: none; gap: inherit; }
+
+/* The side menu's gliding highlight (one ring, transform only). */
+.actrows { position: relative; }
+.actring { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; border-radius: var(--r-card);
+  box-shadow: inset 0 0 0 calc(var(--mark-w) * 1.5) var(--accent);
+  transition: transform 160ms var(--card-ease), width 160ms var(--card-ease), height 160ms var(--card-ease), translate 200ms var(--card-ease); }
+.actrows .actrow.focus { box-shadow: none; }
+
+/* ONE ROW HEIGHT FOR EVERYTHING in the side menu (owner, 2026-11-01: Text labels are the same height as a button): rows and group
+   labels are the same slot, so the menu is an even grid; no extra gaps. */
+:root { --actrow-h: 7vh; }
+.actrows .actrow { height: var(--actrow-h); box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.actrows .actfoot { height: var(--actrow-h); box-sizing: border-box; display: flex; align-items: flex-start; padding: 0.6vh 1.2vw 0; }   /* up under its rows, the rest of the slot is the gap */
+.actrows .actrow.gap { margin-top: 0; }
+.actinner { position: relative; display: flex; flex-direction: column; gap: 1vh; transition: transform 450ms var(--card-ease); will-change: transform; }
+
+/* The columns take exactly the space under the menu's head, so a column's
+   own height is what shows: the lazy scroll then keeps the last row AND its
+   label in view (owner, 2026-11-01: The last label shows when scrolling to the last row.; an 80vh column ran past the sheet's foot). */
+.actsheet:has(.actcols) .actrows.actcols { flex: 1; min-height: 0; align-items: stretch; }
+.actrows.actcols .actcol { max-height: none; height: 100%; min-height: 0; }
+.actrows.actcols .actcolrows { flex: 1; min-height: 0; }
+
+/* A column opening inside the menu (Controls, owner 2026-11-01): it slides in
+   from the left with the house ease; the ring glides into it. Transform and
+   opacity only. */
+.actrows.actcols .actcol { animation: actcolin 260ms var(--card-ease) both; }
+@keyframes actcolin { from { opacity: 0; transform: translateX(-2vw); } to { opacity: 1; transform: none; } }
+
+/* The columns alone set the menu's width: the head (a long one-line title)
+   and the note follow it instead of widening it, so no empty space shows
+   where a column is not (owner, 2026-11-01: Empty third-column space shows when it's hidden (bug)). */
+.actsheet:has(.actcols) > .acthead, .actsheet:has(.actcols) > .glance, .actsheet:has(.actcols) > .actnote { width: 0; min-width: 100%; box-sizing: border-box; }
+
+/* The item's title wraps to two lines before it is cut (owner, 2026-11-01). */
+.acthead .acttitle { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; }
+
+/* KEY PRESSES (Looks > Key presses): each remote key as a small solid chip,
+   bottom left, newest lowest and outlined; each goes after 2.5 s. */
+.keyshow { position: fixed; left: var(--edge, 4vw); bottom: 8vh; z-index: 90; display: flex; flex-direction: column-reverse; gap: 0.8vh; pointer-events: none; }
+.keyshow.right { left: auto; right: var(--edge, 4vw); align-items: flex-end; } /* LABEL: keyshow-dodge */
+.keychip { background: #1b2424; color: #e6f2f0; font: 700 2.2vh "JetBrains Mono", monospace; padding: 0.8vh 1.4vh; border-radius: 1vh;
+  box-shadow: inset 0 0 0 2px var(--accent); animation: fadein 120ms ease; }
+.keychip:not(:first-child) { opacity: 0.6; box-shadow: none; }
+/* LABEL: song-mv: the music video over the hero's cover, same box, fading in
+   and out over the art. */
+.pside { position: relative; }
+.partvideo { position: absolute; object-fit: cover; z-index: 1; opacity: 0; transition: opacity 600ms linear; pointer-events: none; }
+.partvideo.on { opacity: 1; }
+
+/* LABEL: spinners (owner, 2026-11-03: Automatic loading: low-contrast teal spinner; user-invoked spinners more contrasty): .spinner is the user-asked one, white on a dark ring; .auto is
+   the soft teal one for what loads by itself. */
+.spinner { border-color: rgb(255 255 255 / 0.18); border-top-color: #fff; }
+.spinner.auto { border-color: rgb(41 184 168 / 0.12); border-top-color: rgb(41 184 168 / 0.55); }
+/* An off state is an icon, not a sentence (owner, 2026-11-03). */
+.lightsoff { display: flex; align-items: center; justify-content: center; }
+.lightsoff .officon { width: 9vh; height: 9vh; opacity: 0.25; }
+/* The highlighted item's title keeps two lines' room, so a wider menu (a
+   third column) cannot rewrap it and shift the rows (owner, 2026-11-03). */
+.acthead .acttitle { min-height: 2.4em; }
+/* A switch asked and not yet confirmed: no state shown, nothing to press. */
+.actrow.pending .acticon, .actrow.pending .actname { opacity: 0.3; }
+
+/* LABEL: panel-calm: the panel's live pictures stay hidden while it irises and
+   fade in after (they start drawing only then). */
+.panel canvas, .panel .partvideo { transition: opacity 300ms ease; }
+.panel[data-iris] canvas, .panel[data-iris] .partvideo { opacity: 0; }
+
+/* A new song panel is not seen until its iris draws its first frame (it
+   flashed at full size for a frame); Panel shows it anyway after 600 ms. */
+.panel:not([data-shown]) { visibility: hidden; }
+
+/* LABEL: hero-iris: the row's artwork plain while the panel lands on it, its
+   playing mark fading back after. */
+.playmark { transition: opacity 300ms ease; }
+.plainart .playmark { opacity: 0; transition: none; }
+/* LABEL: hero-iris: while the panel irises, its artwork card has square
+   corners, so the artwork is a plain square like the row's (owner,
+   2026-11-03: artwork on the songs panel should have straight edges on top, not rounded, when it gets squeezed). */
+.panel .pside, .panel .pside .part, .panel .songcard { transition: border-radius 300ms linear; }   /* eased, not snapped (owner, 2026-11-03) */
+.panel[data-iris] .pside, .panel[data-iris] .pside .part, .panel[data-iris] .songcard { border-radius: 0; }
+
+/* The artwork card AND its highlight ring ease their corners (owner,
+   2026-11-03: the highlight doesn't animate, it snaps): the ring inherits
+   the card's radius; the card's own opacity timing (80 ms) is kept. */
+.panel .cardshadow.songcard { transition: opacity 80ms ease, border-radius 300ms linear; }
+.panel .songcard::after { transition: opacity 200ms ease, border-radius 300ms linear; }
+/* LABEL: sub-curve: the sub's own short bar beside the volume. */
+
+/* LABEL: arabic-font: every line takes its direction from its own words, so
+   Arabic sits right and reads right to left while English stays left (owner,
+   2026-11-07: make Arabic justify right). start = the line's own start. */
+.shell :where(div, p, h1, h2, h3, span) { unicode-bidi: plaintext; }   /* text-align stays as set or inherited; its default, start, follows the words */
+
+/* LABEL: reshuffle-fresh: the old picks fade out, the shuffle icon spins until the new deal fades in. */
+.column > :not(.railhead) { transition: opacity 350ms ease; }
+.column.rerolling > :not(.railhead) { opacity: 0; }
+.column.rerolling .reroll .icon { animation: spin 0.8s linear infinite; }
+
+/* LABEL: mv-wide: inside the card a playing music video takes its own shape;
+   title, caption and art step aside, the bar rides the frame's bottom edge. */
+.panel.inside .partvideo { object-fit: contain; background: #000;
+  transition: opacity 600ms linear, left 700ms cubic-bezier(.4,0,.2,1), top 700ms cubic-bezier(.4,0,.2,1),
+              width 700ms cubic-bezier(.4,0,.2,1), height 700ms cubic-bezier(.4,0,.2,1); }
+.pside .part, .pside .ptitle, .pside .pcaption { transition: opacity 500ms ease; }
+.pside.mvwide .part, .pside.mvwide .ptitle, .pside.mvwide .pcaption { opacity: 0; }
+.pside.mvwide .ptimes { display: none; }
+.pside.mvwide .pbar { background: #3a3a3a; }
+
+/* LABEL: guest-qr: the scan-to-queue card, top right, solid */
+.guestqr { position: fixed; top: 6vh; right: var(--edge, 4vw); z-index: 85; display: flex; gap: 2.4vh; align-items: center;
+  padding: 2.4vh; }
+.gqcode { width: 22vh; height: 22vh; background: #fff; border-radius: 1.2vh; padding: 1vh; box-sizing: border-box; flex: none; }
+.gqcode svg { width: 100%; height: 100%; display: block; }
+.gqtext { max-width: 26vh; }
+.gqhead { font-size: 3.4vh; font-weight: 800; }
+.gqsub { font-size: 2vh; opacity: 0.75; margin-top: 0.8vh; }
+.gqurl { font-size: 1.8vh; color: var(--secondary); margin-top: 1.4vh; }
+
+/* LABEL: loops-cards (owner, 2026-11-08: Loops matches the recent teca changes): Loops sits on the weave like home and the song
+   panel, and every block is a solid card with home's corners and shadow (the
+   rows, the knobs, the song strip, the lanes). Inside a card, what used to be
+   band (knob cells, lanes, bars) drops to the ground colour so it still reads. */
+.appscreen.loops { background: var(--ground) var(--weave, url("img/weave.png")) center / cover no-repeat; }
+.loops .loopmid, .loops .knobside, .loops .looplanes {
+  box-sizing: border-box; background: var(--band); border-radius: var(--r-card);
+  box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+.loops .loopmid, .loops .knobside { padding: var(--lp); align-self: stretch; }
+/* LABEL: loops-cards (owner, 2026-11-15: That card matches the other cards): the Song and
+   Beat rows are cells like the knobs' (ground colour, the knob cell's corners, no outline), sharing the height. */
+.loops .loopmid { justify-content: center; gap: calc(var(--lp) * 0.5); }
+.loops .loopmid .projrow.pick { background: var(--ground); border-radius: calc(var(--r-card) * 0.6); box-shadow: none; flex: 1 1 0; align-items: center; }
+.loops .loopmid .projrow.pick.focus { box-shadow: 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.loops .looplanes { padding: var(--lp); }
+.loops .kcell { background: var(--ground); }
+.loops .kcell .knobbar { background: var(--band); }
+.loops .looplane { background: var(--ground); }
+.loops .lanevol { background: var(--ground); }
+/* LABEL: loops-cards: the knob columns fit their longest name ("4 Loop
+   length", 13 ch), giving the rows card back its width; knobs centre in a card
+   as tall as the rows card. */
+.loops .knobgrid { grid-template-columns: repeat(4, calc(14ch + 1.6vw)); }
+.loops .knobside { display: flex; align-items: center; }
+/* LABEL: loops-cards (owner, 2026-11-08: Loops: half the margins; the timeline is the card itself): half the padding, and the
+   lanes area has no card around it: each lane is its own solid card. */
+.appscreen.loops { --lp: 1.3vh; }
+.loops .looplanes { background: none; box-shadow: none; padding: 0; border-radius: 0; }
+.loops .looplane { background: var(--band); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+.loops .looplane:not(.pass):not(.focus) { box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+/* LABEL: loops-cards (owner, 2026-11-08: Layers are compact, no gaps): the lanes sit flush, one stack; only the stack's
+   outer corners are round, a hairline between lanes. */
+.loops .lanestack { gap: 0; border-radius: var(--r-card); box-shadow: 0 0 2vh rgb(0 0 0 / 0.8); }
+.loops .looplane { border-radius: 0; box-shadow: none; border-top: 1px solid var(--faint); }
+.loops .looplane:first-of-type { border-radius: var(--r-card) var(--r-card) 0 0; border-top: 0; }
+.loops .looplane:last-of-type { border-radius: 0 0 var(--r-card) var(--r-card); }
+.loops .looplane:only-of-type { border-radius: var(--r-card); }
+.loops .looplane:not(.pass):not(.focus) { box-shadow: none; }
+.loops .looplane.focus { box-shadow: inset 0 0 0 calc(var(--mark-w) * 1.5) var(--accent); }
+.loops .looplane.pass.live { box-shadow: inset 0 0 0 calc(var(--mark-w) * 1.5) rgb(230 70 70); }
+/* The stack is the card (its first children are grid lines, so lane
+   :first-of-type never matched): it clips its own corners. */
+.loops .lanestack { overflow: hidden; background: var(--band); }
+.loops .looplane, .loops .looplane:first-of-type, .loops .looplane:last-of-type, .loops .looplane:only-of-type { border-radius: 0; }
+
+/* LABEL: stem-speakers: the Speakers card, last in the strip. One row per part,
+   where it plays; the vocals row lights when they are on the Soundcore. */
+.panel.cover .speakersshadow { width: 640px; height: 952px; flex: none; }
+.speakerscard { display: flex; flex-direction: column; gap: var(--lp); box-sizing: border-box; height: 100%; }
+.stemmap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
+.stemrow { display: grid; grid-template-columns: 2.2vh 17vh 1fr; align-items: center; gap: 1.6vh; font-size: 2.8vh; opacity: 0.75; }
+.stemrow.lit { opacity: 1; font-weight: 700; }
+.stemdot { width: 2.2vh; height: 2.2vh; border-radius: 50%; }
+.stemwhere { opacity: 0.7; }
+.stemrow.lit .stemwhere { opacity: 1; }
+.stemnote { min-height: 3vh; font-size: 2.2vh; opacity: 0.6; }
+.stemok { font-size: 2.4vh; opacity: 0.8; }
+
+/* LABEL: panel-reach: a reloaded page on its way back to the song panel:
+   greyed and dimmed until the panel is there (keys ignored meanwhile). */
+.shell > * { transition: filter 200ms ease; }
+.shell.reaching > * { filter: grayscale(1) brightness(0.5); }
+
+/* LABEL: panel-warm: the closed panel stays mounted, not shown. */
+.panelwarm.asleep { display: none; }
+
+/* LABEL: cleanup-card: the delete button is red, always; armed (first OK) it
+   widens to say "Delete forever?" and pulses; the second OK deletes. */
+.obtn[data-verb="purge"] { background: #8e2a22; color: #fff; position: relative; overflow: visible; }
+.obtn[data-verb="purge"].focus { background: #c0392b; color: #fff; }
+.obtn[data-verb="purge"] .purgeask { display: none; }
+.obtn[data-verb="purge"].armed { background: #e0412f; animation: purgepulse 0.8s ease-in-out infinite alternate; }
+.obtn[data-verb="purge"].armed .purgeask { display: block; position: absolute; right: 110%; top: 50%; transform: translateY(-50%);
+  white-space: nowrap; padding: 0.4vh 1vh; border-radius: 99vh; background: #e0412f; color: #fff; font-weight: 700; font-size: 1.6vh; }
+@keyframes purgepulse { from { box-shadow: 0 0 0 0 rgb(224 65 47 / 0.8); } to { box-shadow: 0 0 0 1vh rgb(224 65 47 / 0); } }
+.row.offer.purging { opacity: 0.35; }
+
+/* LABEL: beat-song: the Song row above the Beat row: the Base cell, then base layers x passes (a dark cell = muted). */
+.loops .songrow { align-items: center; }
+.loops .songrow .songhint { opacity: 0.7; }
+.loops .songrow .songbase { flex: none; padding: 0 0.6vw; border-radius: 0.4vh; }
+.loops .songrow .songbase.cur { box-shadow: 0 0 0 2px var(--accent); color: var(--accent); }
+.loops .songgrid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.loops .sgrow { display: flex; gap: 1px; height: 0.9vh; }
+.loops .sgrow.off { opacity: 0.35; }
+.loops .sgcell { flex: 1; background: #8a8a8a; border-radius: 1px; }
+.loops .sgcell.blk { margin-left: 3px; }
+.loops .sgcell.mute { background: #262626; }
+.loops .sgcell.part { background: #555; }
+.loops .sgrow.cur .sgcell { background: #b8b8b8; }
+.loops .sgrow.cur .sgcell.mute { background: #333; }
+.loops .sgcell.cur { background: var(--accent) !important; }
+/* LABEL: loop-cursor: where the cursor knob points, at once (the playhead follows when the knob rests) */
+.loops .seekmark { position: absolute; top: 0; bottom: 0; width: 0.35vw; margin-left: -0.175vw; z-index: 6; pointer-events: none;
+  background: white; box-shadow: 0 0 1.2vh white; }
+
+/* LABEL: loops-match-view: the score bar above the lanes; one cell per pass, brightness = how close that pass is */
+.loops .matchbar { display: flex; flex-direction: column; gap: 0.6vh; margin-bottom: 1.2vh; }
+.loops .matchtext { font-size: var(--subhead); color: var(--secondary); white-space: pre; }
+.loops .matchtext b { color: white; }
+.loops .matchstrip { display: flex; height: 1.4vh; gap: 1px; }
+.loops .matchstrip span { flex: 1; background: var(--accent); border-radius: 1px; }
+/* LABEL: source-credit: the maker after the sound's name, quieter */
+.loops .lanecredit { color: var(--secondary); font-weight: 400; }

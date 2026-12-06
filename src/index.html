@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" style="background-color:#030505">
+<meta charset="utf-8">
+    <!-- No referrer: MBC's stream servers refuse a request whose Referer is another site (403; LivePlayer, 2026-10-26). -->
+    <meta name="referrer" content="no-referrer">
+<title>nas-tv</title>
+<link rel="icon" href="data:,">   <!-- LABEL: no-favicon: an empty icon, so Chrome never asks nas-tv for /favicon.ico (a logged 404 on every page load) -->
+<link rel="stylesheet" href="/theme.css">
+<div id="root"><div style="position:fixed;inset:0;display:grid;place-items:center;color:rgb(235 235 245 / 0.6);font:600 3vh sans-serif">Loading the TV page...</div></div>
+<script>
+  // LABEL: teca-bye: from the boot page, black and "right back" until the
+  // page irises in (main.jsx tecaIris), so the hand-over never flashes.
+  if (location.search.includes("boot")) {
+    document.body.insertAdjacentHTML("beforeend", '<div id="hellocard" style="position:fixed;inset:0;display:grid;place-items:center;z-index:9998;background:#000;color:#fff3e6;font:500 7vh \'Archivo SemiCondensed\', sans-serif;pointer-events:none">back</div>');
+  }
+</script>
+<script src="/main.js"></script>
+</html>

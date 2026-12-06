@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- LABEL: page-boot. Chrome's first page, from disk (owner, 2026-11-02: If nas-tv is down, the TV never shows a Chrome error page; it must recover on its own (P1)). Chrome used to open nas-tv's URL directly, so when nas-tv was down (a
+release that did not come up, ~10 s until the rollback) the TV showed
+Chrome's error page and 0 0 1 only reopened it. This page is a file, so it
+always loads; it asks nas-tv every half second and opens teca once it
+answers. Plain HTML, nothing loaded from the network. -->
+<html><head><meta charset="utf-8"><title>teca</title>
+<style>
+  /* LABEL: teca-bye: "hello" while teca comes back, the page irises in from it. */
+  html, body { margin: 0; height: 100%; background: #000; }
+  body { display: grid; place-items: center; font: 500 7vh "Archivo SemiCondensed", sans-serif; color: #fff3e6; }
+</style></head>
+<body><div id="w" style="visibility:hidden"></div>
+<script>
+// LABEL: video-iris: back from a film the black stays wordless (nas-tv
+// /film_back, read as a script: this page is a file); else "back" shows.
+const w = document.getElementById("w");
+const s = document.createElement("script");
+s.src = "http://<IP-bbcf57>:8230/film_back?js";
+s.onload = () => { if (!window.FILM_BACK) w.style.visibility = ""; };
+s.onerror = () => { w.style.visibility = ""; };
+document.head.appendChild(s);
+setTimeout(() => { if (window.FILM_BACK === undefined) w.style.visibility = ""; }, 400);
+const TV = "http://<IP-bbcf57>:8230";
+const t0 = Date.now();
+async function ask() {
+  try {
+    await fetch(TV + "/state", { mode: "no-cors", cache: "no-store" });
+    location.replace(TV + "/?at=0&still&boot");
+  } catch (e) {
+    setTimeout(ask, 500);
+  }
+}
+ask();
+</script></body></html>

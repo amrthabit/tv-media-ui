@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { titleLines } from './title-lines.js';
+assert.deepEqual(titleLines('Origins'), ['Origins']);
+assert.deepEqual(titleLines('Bring It'), ['Bring', 'It']);
+assert.deepEqual(titleLines('Bring It On'), ['Bring', 'It', 'On']);
+const source='Mr. Bill - Bring It On (Remix)', result=titleLines(source);
+assert.equal(result.length,3);
+assert.equal(result.join(' '),'Mr. Bill Bring It On (Remix)');
+assert.ok(result.every(s=>s&&!/^(?:-|\(|\))$/.test(s)));
+assert.deepEqual(titleLines('  - ( )  '),[]);
+const lengths=titleLines('one two three four five six').map(s=>s.length);
+assert.ok(Math.max(...lengths)-Math.min(...lengths)<=5);
+console.log('Balanced hero title checks passed.');
