@@ -1,4 +1,4 @@
-# tv-media-ui
+# tv-media-ui (internally called `teca`)
 
 ![The song panel on the TV: up next, lyrics, cover, levels, frequency, spectrogram and facts](screenshots/song-panel-wide.png)
 
