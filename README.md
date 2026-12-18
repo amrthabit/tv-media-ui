@@ -2,14 +2,11 @@
 
 ![The song panel on the TV: up next, lyrics, cover, levels, frequency, spectrogram and facts](screenshots/song-panel-wide.png)
 
-A TV media interface: the UI philosophy, rules and looks, as a template for another project.
-
-## For
+A TV media interface: the UI philosophy, rules and looks, as a template for another project. For
 
 - The owner, later, on a machine without his personal tools (a friend's laptop) and needing a quick reference
   for how a TV-style interface is built and why.
-- Someone helping a friend make a site: the rules in standards/ and the reasons behind the UI choices are
-  the part to read. The code in src/ is an example to copy from, not a finished app.
+- Someone shopping for just a simple ui, bring your own backend.
 
 It is a reference, not a product. It does not run without the owner's backend, so it is not set up to be
 installed and used as-is.
